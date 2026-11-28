@@ -15,3 +15,20 @@ body {
   align-items: center;
   background: url("../img/fond.png") center / cover no-repeat;
 }
+
+#btn-musique {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+#btn-musique img {
+  width: 80px;
+  height: 80px;
+  display: block;
+  image-rendering: pixelated;   /* garde le pixel art net */
+}

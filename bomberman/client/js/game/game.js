@@ -5,6 +5,7 @@ import { Bomb } from "./model/entities/Bomb.js";
 import { PowerUp, CHANCE_DROP } from "./model/entities/PowerUp.js";
 import { ITEMS, tirerType, ramasser } from "./model/entities/items.js";
 import { chargerAssets } from "./view/assets.js";
+import "./view/audio.js";
 
 const canvas = document.getElementById("game");
 
