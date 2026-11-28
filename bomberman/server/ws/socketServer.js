@@ -17,12 +17,7 @@ function attachSocketServer(server) {
         return;
       }
 
-      if (message.type !== "hello" || message.protocolVersion !== 1) {
-        socket.send(JSON.stringify({ type: "error", message: "Message non reconnu" }));
-        return;
-      }
-
-      socket.send(JSON.stringify({ type: "welcome", connectionId }));
+      socket.send(JSON.stringify({ type: "welcome", connectionId, protocolVersion: 1 }));
     });
 
     socket.on("error", (error) => {

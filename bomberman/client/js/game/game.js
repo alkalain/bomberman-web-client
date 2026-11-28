@@ -1,5 +1,6 @@
 import { GameView } from "./view/GameView.js";
 import { Personnage } from "./model/entities/Personnage.js";
+import { connectSocket } from "../socket.js";
 import {
   SPAWN_COULEUR,
   GameMap
@@ -8,6 +9,9 @@ import { Bomb } from "./model/entities/Bomb.js";
 import { chargerAssets } from "./view/assets.js";
 
 const canvas = document.getElementById("game");
+
+// ---------- web sockets : server connction ----------
+
 
 // ---------- Dimentions ----------
 const LARGEUR = canvas.width;
