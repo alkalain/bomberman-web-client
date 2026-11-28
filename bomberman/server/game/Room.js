@@ -1,0 +1,264 @@
+import {Player} from "./Player";
+const { randomUUID } = require("node:crypto");
+
+// !!! Prévoir le remplacement des couleurs et spawn par des import
+const ROOM_COLORS = ["bleu", "rose", "rouge", "jaune"];
+const SPAWNS = [
+  { x: 1, y: 1 },
+  { x: 13, y: 1 },
+  { x: 1, y: 11 },
+  { x: 13, y: 11 },
+];
+
+export class Room {
+    constructor(id, broadcast = () => {}, onClose = () => {}){
+        // room related data
+        this.id = id;
+        this.roomState = "closed";
+        this.time;
+
+        // Player related data
+        this.players = new Map();
+        this.hostId = null;
+        this.nbPlayers = 0;
+
+        this.currentGame = null;
+        this.simulationTimer = null;
+        this.snapshotTimer = null;
+        this.cleanupTimer = null;
+        this.reconnectTimers = new Map();
+
+        // Communication vers les joueurs
+        this.broadcast = broadcast;
+        this.onClose = onClose;
+
+    }
+
+    join(player){
+        /*
+        allow joins only in lobby and below four players.
+        Assign a random unused color, derive its spawn,
+        add the player, and broadcast lobbyUpdate.
+        */
+        if (this.roomState !== "lobby") {
+            return { ok: false, error: "MATCH_ALREADY_STARTED" };
+        }
+
+        if (this.players.size >= 4) {
+            return { ok: false, error: "ROOM_FULL" };
+        }
+
+        if (this.players.has(player.id)) {
+            return { ok: false, error: "INVALID_MESSAGE" };
+        }
+// !!! à verifier cette implémentation vraiment le premier qui est pris ?
+        if (this.hostId === null) {
+            this.hostId = player.id;
+        }
+
+// !!! Gestion des couleur à revoir en fonction des imports
+        const usedColors = new Set(
+            Array.from(this.players.values()).map((item) => item.color),
+        );
+
+        const availableColors = ROOM_COLORS.filter(
+            (color) => !usedColors.has(color),
+        );
+
+        const index = Math.floor(Math.random() * availableColors.length);
+        player.color = availableColors[index];
+        player.spawn = SPAWNS[ROOM_COLORS.indexOf(player.color)];
+        player.connectionStatus = "connected";
+
+        this.players.set(player.id, player);
+        this.nbPlayers = this.players.size;
+
+        this.broadcast(this.id, {
+            type: "lobbyUpdate",
+            players: this.getLobbySnapshot(),
+        });
+
+        return { ok: true, player };
+    }
+
+    getLobbySnapshot() {
+        return {
+            roomId: this.id,
+            hostId: this.hostId,
+            players: Array.from(this.players.values()).map((player) => ({
+            id: player.id,
+            color: player.color,
+            spawn: player.spawn,
+            connectionStatus: player.connectionStatus,
+            })),
+        };
+    }
+
+
+    start(hostid){
+        /*
+        accept startMatch only from the host, only in lobby,
+        and only with at least two connected players.
+        Create the authoritative Game and broadcast gameStarted.
+        */
+
+        if (this.roomState !== "lobby") {
+            return { ok: false, error: "MATCH_ALREADY_STARTED" };
+        }
+
+        if (hostId !== this.hostId) {
+            return { ok: false, error: "NOT_HOST" };
+        }
+
+        const connectedCount = Array.from(this.players.values())
+        .filter((player) => player.connectionStatus === "connected")
+        .length;
+
+        if (connectedCount < 2) {
+            return { ok: false, error: "NOT_ENOUGH_PLAYERS" };
+        }
+
+        // Import and instantiate Game only after Game.js exposes this API.
+        this.currentGame = new Game(Array.from(this.players.values()));
+        this.roomState = "playing";
+
+        this.broadcast(this.id, {
+            type: "gameStarted",
+            roomId: this.id,
+        });
+
+        this.runningMatch();
+        return { ok: true };
+
+    }
+
+    runningMatch(){
+        /*
+        start the fixed-rate room loop.
+        On each tick, ask Game to update;
+        broadcast snapshots at the chosen snapshot rate.
+        */
+
+        if (this.simulationTimer !== null) return;
+
+        let lastTick = Date.now();
+        let lastSnapshot = 0;
+
+        this.simulationTimer = setInterval(() => {
+            if (this.roomState !== "playing") return;
+
+            const now = Date.now();
+            const deltaMs = now - lastTick;
+            lastTick = now;
+
+            const result = this.currentGame.update(deltaMs);
+
+            if (result?.winnerId !== undefined) {
+            this.finishCleanUp(result);
+            return;
+            }
+
+            if (now - lastSnapshot >= 100) {
+            lastSnapshot = now;
+
+            this.broadcast(this.id, {
+                type: "snapshot",
+                tick: this.currentGame.tick,
+                ...this.currentGame.getSnapshot(),
+            });
+            }
+        }, 1000 / 60);
+    }
+
+    disconnect(){
+        /*
+        mark the player disconnected,
+        stop accepting their input,
+        and start a 60-second timer.
+        If they resume in time,
+        replace the socket and cancel the timer.
+        Otherwise ask Game to eliminate them
+        and check for a winner.
+        */
+        const player = this.players.get(playerId);
+        if (!player) return { ok: false, error: "INVALID_MESSAGE" };
+
+        player.connectionStatus = "disconnected";
+        player.reconnectToken = randomUUID();
+        this.currentGame?.setConnected(playerId, false);
+
+        const timer = setTimeout(() => {
+            this.reconnectTimers.delete(playerId);
+            this.currentGame?.eliminatePlayer(playerId);
+
+            const winner = this.currentGame?.getWinner();
+            if (winner) this.finishCleanUp(winner);
+        }, 60_000);
+
+        this.reconnectTimers.set(playerId, timer);
+
+        return { ok: true, reconnectToken: player.reconnectToken };
+    }
+
+    resume(playerId, socket, reconnectToken) {
+        const player = this.players.get(playerId);
+
+        if (!player || player.reconnectToken !== reconnectToken) {
+            return { ok: false, error: "INVALID_RECONNECT_TOKEN" };
+        }
+
+        const timer = this.reconnectTimers.get(playerId);
+
+        if (timer) {
+            clearTimeout(timer);
+            this.reconnectTimers.delete(playerId);
+        }
+
+        player.socket = socket;
+        player.connectionStatus = "connected";
+        this.currentGame?.setConnected(playerId, true);
+
+        return { ok: true };
+    }
+
+    finishCleanUp(){
+        /*
+        stop simulation timers when the match ends.
+        Broadcast the result,
+        then remove the finished room after a chosen result-display delay.
+        Clear all timers on close
+        so rooms cannot leak timers or remain indefinitely.
+        */
+
+        if (this.roomState === "finished" || this.roomState === "closed") return;
+
+        this.roomState = "finished";
+
+        if (this.simulationTimer) {
+            clearInterval(this.simulationTimer);
+            this.simulationTimer = null;
+        }
+
+        if (this.snapshotTimer) {
+            clearInterval(this.snapshotTimer);
+            this.snapshotTimer = null;
+        }
+
+        this.broadcast(this.id, {
+            type: "matchFinished",
+            result,
+        });
+
+        this.cleanupTimer = setTimeout(() => {
+            this.roomState = "closed";
+
+            for (const timer of this.reconnectTimers.values()) {
+            clearTimeout(timer);
+            }
+
+            this.reconnectTimers.clear();
+            this.onClose(this.id);
+        }, 5000);
+
+    }
+}
