@@ -1,4 +1,4 @@
-import {Player} from "./Player";
+const { Player } = require=("./Player");
 const { randomUUID } = require("node:crypto");
 
 // !!! Prévoir le remplacement des couleurs et spawn par des import
