@@ -16,7 +16,7 @@ const LoadingScreen = (() => {
     }
   }
 
-  function show(title = "Connexion à la room en cours...", detail = "Synchronisation WebSocket", cancelFn = null) {
+  function show(title = "Connexion à la marre en cours...", detail = "Synchronisation WebSocket", cancelFn = null) {
     if (!overlay) return;
     if (titleEl) titleEl.textContent = title;
     if (detailEl) {
@@ -54,7 +54,7 @@ const LoadingScreen = (() => {
     );
 
     socket.addEventListener("open", () => {
-      show("Entrée dans la room...", "En attente de la réponse du serveur");
+      show("Entrée dans la marre...", "En attente de la réponse du serveur");
       if (joinPayload) {
         socket.send(JSON.stringify(joinPayload));
       }
@@ -66,7 +66,7 @@ const LoadingScreen = (() => {
         if (msg.type === "room_joined" || msg.type === "joined_room" || msg.type === "room_created") {
           hide();
         } else if (msg.type === "error") {
-          show("Connexion impossible", msg.message || "La room est inaccessible.", null);
+          show("Connexion impossible", msg.message || "La marre est inaccessible.", null);
           setTimeout(hide, 2200);
         }
       } catch (_) {

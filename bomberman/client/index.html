@@ -2,30 +2,54 @@
 <html>
   <head>
     <meta charset="UTF-8" />
+
+    <!-- titre affiché dans l'onglet du navigateur -->
     <title>BoomBastic Frogz</title>
+
+     <!-- import de la police Silkscreen utilisée sur le loading screen-->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@700&display=swap" />
+
+     <!-- feuille de style css -->
     <link rel="stylesheet" href="css/style.css" />
+
+    <!-- script JS gérant le fonctionnement deu loading screen -->
     <script src="js/loading.js" type="module"></script>
   </head>
+
   <body>
+
+     <!-- conteneur principal -->
     <div id="game-container">
     </div>
 
-<!-- Popup de chargement pendant la connexion WebSocket -->
+<!-- popup de chargement pendant la connexion WebSocket au serveur
+ elle est masquée par défaut grâce à la classe "is-hidden-" -->
+
 <div id="loading-overlay" class="loading-overlay is-hidden" role="dialog" aria-modal="true" aria-live="polite">
+
+  <!-- cadre principal du loading screen -->
   <div class="loading-card">
+
+    <!-- en-tête qui contient le logo du jeu -->
     <div class="loading-header">
       <img src="img/logo.webp" alt="Logo BoomBastic Frogz" class="loading-logo" />
     </div>
 
+     <!-- footer , contient les informations de chargement -->
     <div class="loading-footer">
+
+       <!-- titre principal de l'état de chargement -->
       <p id="loading-title" class="loading-title">Chargement...</p>
+
+       <!-- message détaillant l'étape actuellement en cours -->
       <p id="loading-detail" class="loading-detail">Connexion à la marre en cours...</p>
 
+      <!-- barre de progression du chargement -->
       <div class="loading-bar-track" aria-hidden="true">
         <div class="loading-bar-fill"></div>
       </div>
 
+       <!-- bouton permettant de retourner au menu -->
       <button id="loading-back-menu" type="button" class="loading-img-btn is-hidden" aria-label="Retour au menu">
         <img src="img/retour-menu.png" alt="Retour au menu" />
       </button>
