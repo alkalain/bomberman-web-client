@@ -10,15 +10,13 @@ import { chargerAssets } from "./view/assets.js";
 
 const canvas = document.getElementById("game");
 
-// ---------- web sockets : server connction ----------
-
 
 // ---------- Dimentions ----------
 const LARGEUR = canvas.width;
 const HAUTEUR = canvas.height;
 canvas.height = (LARGEUR / 100) * 86;
 // ---------- Charge la Map ----------
-const gameMap = new GameMap();
+let gameMap = null;
 
 // ---------- Chargement des images ----------
 const {
@@ -34,8 +32,26 @@ const MAX_BOMBES = 10;
 let bombes = [];
 
 // ---------- État général ----------
-let etat = "selection"; // "selection" ou "jeu"
+let etat = "loading"; // "selection" ou "jeu" ou "loading"
 let choix = 0; // index de la couleur survolée
+
+// ---------- web sockets : server connction ----------
+const socket = connectSocket();
+socket.addEventListener("open", () => {
+  socket.send(JSON.stringify({ type: "getGameState" }));
+});
+
+socket.addEventListener("message", (event) => {
+  const message = JSON.parse(event.data);
+  if (message.type !== "gameStarted" || !message.map) return;
+
+  gameMap = GameMap.fromSnapshot(
+    message.map,
+    canvas.width / message.map.width,
+  );
+  perso.gameMap = gameMap;
+  etat = "selection";
+});
 
 // ---------- Le personnage (créé après le choix) ----------
 const perso = new Personnage({
@@ -56,7 +72,7 @@ function demarrerJeu() {
 
   perso.setCouleur(couleurs[choix]);
   // coin de spawn correspondant à la couleur choisie
-  const spawn = gameMap.getSpawnPosition(SPAWN_COULEUR[perso.couleur] ?? 0);
+  const spawn = gameMap.getSpawnPosition(perso.couleur ?? 0);
 
   perso.setSpawn(spawn.x,spawn.y);
 
