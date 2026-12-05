@@ -241,21 +241,45 @@ export class Room {
         const player = this.players.get(playerId);
         if (!player) return { ok: false, error: "INVALID_MESSAGE" };
 
+        if (this.reconnectTimers.has(playerId)) {
+            return { ok: true, reconnectToken: player.reconnectToken };
+        }
+
         player.connectionStatus = "disconnected";
         player.reconnectToken = randomUUID();
         this.currentGame?.setConnected(playerId, false);
 
+        const reconnectToken = player.reconnectToken;
         const timer = setTimeout(() => {
-            this.reconnectTimers.delete(playerId);
-            this.currentGame?.eliminatePlayer(playerId);
+            if (this.reconnectTimers.get(playerId) !== timer) return;
+                this.reconnectTimers.delete(playerId);
 
-            const winner = this.currentGame?.getWinner();
-            if (winner) this.finishCleanUp(winner);
-        }, 60_000);
+            if (
+                player.connectionStatus !== "disconnected" ||
+                player.reconnectToken !== reconnectToken
+            ) {
+                return;
+            }
+
+            if (this.roomState === "playing") {
+                this.currentGame.eliminatePlayer(playerId);
+                const result = this.currentGame.getWinner();
+            if (result) this.finishCleanUp(result);
+                return;
+            }
+
+            if (this.roomState === "lobby") {
+                this.removeLobbyPlayer(playerId);
+            }
+        }, RECONNECT_TIMEOUT_MS);
 
         this.reconnectTimers.set(playerId, timer);
-
-        return { ok: true, reconnectToken: player.reconnectToken };
+        player.reconnectToken = randomUUID();
+        return {
+            ok: true,
+            player,
+            reconnectToken: player.reconnectToken,
+        };
     }
 
     resume(playerId, socket, reconnectToken) {
