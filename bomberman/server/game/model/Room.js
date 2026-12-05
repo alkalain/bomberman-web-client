@@ -203,7 +203,32 @@ export class Room {
         }, 1000 / 60);
     }
 
-    disconnect(){
+    removeLobbyPlayer(playerId) {
+        if (this.roomState !== "lobby") return false;
+
+        const removed = this.players.delete(playerId);
+        if (!removed) return false;
+
+        this.nbPlayers = this.players.size;
+
+        if (this.hostId === playerId) {
+            this.hostId = this.players.keys().next().value ?? null;
+        }
+
+        if (this.players.size === 0) {
+            this.close();
+            return true;
+        }
+
+        this.broadcast(this.id, {
+            type: "lobbyUpdate",
+            players: this.getLobbySnapshot(),
+        });
+
+        return true;
+    }
+
+    disconnect(playerId){
         /*
         mark the player disconnected,
         stop accepting their input,
