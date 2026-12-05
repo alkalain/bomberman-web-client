@@ -17,7 +17,7 @@ export class Room {
     constructor(id, broadcast = () => {}, onClose = () => {}){
         // room related data
         this.id = id;
-        this.roomState = "closed";
+        this.roomState = "lobby";
         this.time;
 
         // Player related data
@@ -25,7 +25,8 @@ export class Room {
         this.hostId = null;
         this.nbPlayers = 0;
 
-        this.currentGame = null;
+        // Game related
+        this.currentGame = new Game();
         this.simulationTimer = null;
         this.snapshotTimer = null;
         this.cleanupTimer = null;
@@ -34,6 +35,7 @@ export class Room {
         // Communication vers les joueurs
         this.broadcast = broadcast;
         this.onClose = onClose;
+        this.closeNotified = false;
 
     }
 
