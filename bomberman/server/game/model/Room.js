@@ -284,23 +284,34 @@ export class Room {
 
     resume(playerId, socket, reconnectToken) {
         const player = this.players.get(playerId);
+        const timer = this.reconnectTimers.get(playerId);
 
-        if (!player || player.reconnectToken !== reconnectToken) {
+        if (
+            !player ||
+            !timer ||
+            player.connectionStatus !== "disconnected" ||
+            player.reconnectToken !== reconnectToken
+        ) {
             return { ok: false, error: "INVALID_RECONNECT_TOKEN" };
         }
 
-        const timer = this.reconnectTimers.get(playerId);
-
-        if (timer) {
-            clearTimeout(timer);
-            this.reconnectTimers.delete(playerId);
-        }
+        clearTimeout(timer);
+        this.reconnectTimers.delete(playerId);
 
         player.socket = socket;
         player.connectionStatus = "connected";
-        this.currentGame?.setConnected(playerId, true);
+        player.reconnectToken = null;
 
-        return { ok: true };
+        if (this.roomState === "playing") {
+            this.currentGame.setConnected(playerId, true);
+        } else if (this.roomState === "lobby") {
+            this.broadcast(this.id, {
+            type: "lobbyUpdate",
+            players: this.getLobbySnapshot(),
+            });
+        }
+
+        return { ok: true, player };
     }
 
     finishCleanUp(){
