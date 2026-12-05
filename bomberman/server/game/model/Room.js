@@ -1,14 +1,17 @@
-const { Player } = require=("./Player");
-const { randomUUID } = require("node:crypto");
+import { Game } from "../Game.js";
+import { randomUUID } from "node:crypto";
+import { Player } from "./Player.js"
+const RECONNECT_TIMEOUT_MS = 60_000;
+const RESULT_DISPLAY_MS = 5_000;
 
 // !!! Prévoir le remplacement des couleurs et spawn par des import
-const ROOM_COLORS = ["bleu", "rose", "rouge", "jaune"];
-const SPAWNS = [
+//const ROOM_COLORS = ["bleu", "rose", "rouge", "jaune"];
+/*const SPAWNS = [
   { x: 1, y: 1 },
   { x: 13, y: 1 },
   { x: 1, y: 11 },
   { x: 13, y: 11 },
-];
+];*/
 
 export class Room {
     constructor(id, broadcast = () => {}, onClose = () => {}){
