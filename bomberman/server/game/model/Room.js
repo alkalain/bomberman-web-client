@@ -143,21 +143,21 @@ export class Room {
             return { ok: false, error: "NOT_HOST" };
         }
 
-        const connectedCount = Array.from(this.players.values())
-        .filter((player) => player.connectionStatus === "connected")
-        .length;
+        const connectedCount = Array.from(this.players.values()).filter(
+            (player) => player.connectionStatus === "connected",
+        ).length;
 
         if (connectedCount < 2) {
             return { ok: false, error: "NOT_ENOUGH_PLAYERS" };
         }
 
-        // Import and instantiate Game only after Game.js exposes this API.
-        this.currentGame = new Game(Array.from(this.players.values()));
+        this.currentGame.setPlayers([...this.players.values()]);
         this.roomState = "playing";
 
         this.broadcast(this.id, {
             type: "gameStarted",
             roomId: this.id,
+            ...this.currentGame.getSnapshot(),
         });
 
         this.runningMatch();
