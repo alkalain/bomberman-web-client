@@ -168,7 +168,7 @@ export class GameView{
 
         for (let row = 0; row < gameMap.height; row++) {
             for (let col = 0; col < gameMap.width; col++) {
-            const tile = gameMap.grid[row][col];
+            const tile = gameMap.tiles[row][col];
             const x = col * tileSize;
             const y = row * tileSize;
             const key = `${col},${row}`;
@@ -180,14 +180,18 @@ export class GameView{
             }
 
             // Spawn marker, if this coordinate is a spawn tile.
-            const spawnColor = gameMap.spawnByTile.get(key);
+            const spawnColor = gameMap.spawnTile.find(
+                (spawn) => spawn.x === col && spawn.y === row,
+                )?.color;
             const spawnImage = spawnColor && mapAssets.spawn[spawnColor];
             if (spawnImage?.complete && spawnImage.naturalWidth > 0) {
                 ctx.drawImage(spawnImage, x, y, tileSize, tileSize);
             }
 
             // Debris remains visible after a breakable block is destroyed.
-            const debrisVariant = gameMap.destroyedBlocks.get(key);
+            const debrisVariant = gameMap.destroyedBlocks.find(
+                (block) => block.x === col && block.y === row,
+                )?.variant;
             if (tile === 0 && debrisVariant !== undefined) {
                 const debris = mapAssets.decombres[debrisVariant];
                 if (debris?.complete && debris.naturalWidth > 0) {
