@@ -360,26 +360,19 @@ export class Room {
             this.simulationTimer = null;
         }
 
-        if (this.snapshotTimer) {
+        if (this.snapshotTimer !== null) {
             clearInterval(this.snapshotTimer);
             this.snapshotTimer = null;
         }
 
-        this.broadcast(this.id, {
-            type: "matchFinished",
-            result,
-        });
+        if (this.cleanupTimer !== null) {
+            clearTimeout(this.cleanupTimer);
+            this.cleanupTimer = null;
+        }
 
-        this.cleanupTimer = setTimeout(() => {
-            this.roomState = "closed";
-
-            for (const timer of this.reconnectTimers.values()) {
+        for (const timer of this.reconnectTimers.values()) {
             clearTimeout(timer);
-            }
-
-            this.reconnectTimers.clear();
-            this.onClose(this.id);
-        }, 5000);
-
+        }
+        this.reconnectTimers.clear();
     }
 }
