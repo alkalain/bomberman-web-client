@@ -314,7 +314,7 @@ export class Room {
         return { ok: true, player };
     }
 
-    finishCleanUp(){
+    finishCleanUp(result){
         /*
         stop simulation timers when the match ends.
         Broadcast the result,
@@ -323,11 +323,39 @@ export class Room {
         so rooms cannot leak timers or remain indefinitely.
         */
 
-        if (this.roomState === "finished" || this.roomState === "closed") return;
+        if (this.roomState === "finished" || this.roomState === "closed") {
+            return false;
+        }
+        if (!result || !Object.hasOwn(result, "winnerId")) {
+            throw new TypeError("A valid match result is required");
+        }
 
         this.roomState = "finished";
+        this.clearTimers();
 
-        if (this.simulationTimer) {
+        this.broadcast(this.id, {
+            type: "matchFinished",
+            result,
+        });
+
+        this.cleanupTimer = setTimeout(() => this.close(), RESULT_DISPLAY_MS);
+        return true;
+    }
+
+    close() {
+        if (this.closeNotified) return false;
+
+        this.roomState = "closed";
+        this.clearTimers();
+        this.closeNotified = true;
+
+        // GameManager should remove this room from its room map here.
+        this.onClose(this.id, this);
+        return true;
+    }
+
+    clearTimers() {
+        if (this.simulationTimer !== null) {
             clearInterval(this.simulationTimer);
             this.simulationTimer = null;
         }
