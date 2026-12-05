@@ -39,12 +39,13 @@ export class Room {
 
     }
 
-    join(player){
+    join(player) {
         /*
         allow joins only in lobby and below four players.
         Assign a random unused color, derive its spawn,
         add the player, and broadcast lobbyUpdate.
         */
+
         if (this.roomState !== "lobby") {
             return { ok: false, error: "MATCH_ALREADY_STARTED" };
         }
@@ -56,24 +57,35 @@ export class Room {
         if (this.players.has(player.id)) {
             return { ok: false, error: "INVALID_MESSAGE" };
         }
-// !!! à verifier cette implémentation vraiment le premier qui est pris ?
+
+        const usedColors = new Set(
+            Array.from(this.players.values(), (existingPlayer) => existingPlayer.color),
+        );
+
+        const availableColors = this.currentGame
+            .getSpawnColors()
+            .filter((color) => !usedColors.has(color));
+
+        if (availableColors.length === 0) {
+            return { ok: false, error: "ROOM_FULL" };
+        }
+
+        const color =
+            availableColors[Math.floor(Math.random() * availableColors.length)];
+        const spawn = this.currentGame.getSpawnTile(color);
+
+        // Validate before changing the player or room state.
+        if (!spawn) {
+            return { ok: false, error: "NO_SPAWN_AVAILABLE" };
+        }
+
+        player.color = color;
+        player.spawn = spawn;
+        player.connectionStatus = "connected";
+
         if (this.hostId === null) {
             this.hostId = player.id;
         }
-
-// !!! Gestion des couleur à revoir en fonction des imports
-        const usedColors = new Set(
-            Array.from(this.players.values()).map((item) => item.color),
-        );
-
-        const availableColors = ROOM_COLORS.filter(
-            (color) => !usedColors.has(color),
-        );
-
-        const index = Math.floor(Math.random() * availableColors.length);
-        player.color = availableColors[index];
-        player.spawn = SPAWNS[ROOM_COLORS.indexOf(player.color)];
-        player.connectionStatus = "connected";
 
         this.players.set(player.id, player);
         this.nbPlayers = this.players.size;
