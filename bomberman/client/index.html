@@ -4,13 +4,78 @@
     <meta charset="UTF-8" />
     <title>BoomBastic Frogz</title>
     <link rel="stylesheet" href="css/style.css" />
-    <script src="js/game/game.js" type="module"></script>
+    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Kiwi+Soda&display=swap" rel="stylesheet" />
   </head>
+  
+  
   <body>
-    <h1>BoomBastic Frogz</h1>
-    <p>Use the arrow keys to move and spacebar to place bombs.</p>
-    <div id="game-container">
-      <canvas id="game" width="792" height="500" style="border:1px solid black"></canvas>
+
+  <!-- PHASE 2 : MENU PRINCIPAL (Simulation pour tester la transition) -->
+  <section id="menu-view" class="screen active">
+    <div class="card menu-card">
+      <div class="logo-container">
+        <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
+      </div>
+      <div class="form-group">
+        <label for="player-name">Ton pseudo</label>
+        <input type="text" id="player-name" placeholder="Saki" maxlength="15" />
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-create-room" class="btn btn-primary">Créer une partie</button>
+        
+        <div class="join-box">
+          <input type="text" id="input-room-code" placeholder="Code (ex: K7P9)" maxlength="6" />
+          <button id="btn-join-room" class="btn btn-secondary">Rejoindre</button>
+        </div>
+      </div>
     </div>
-  </body>
+  </section>
+
+  <!-- PHASE 3 : LOBBY (SALON D'ATTENTE) -->
+  <section id="lobby-view" class="screen">
+    <div class="card lobby-card">
+      <header class="lobby-header">
+        <div>
+          <span class="badge-phase">SALON D'ATTENTE</span>
+          <h2>Prêt à exploser ?</h2>
+        </div>
+
+        <!-- Code de salle façon Codenames -->
+        <div class="room-code-box">
+          <span class="label">Code de salle :</span>
+          <strong id="display-room-code">----</strong>
+          <button id="btn-copy-code" class="btn-icon" title="Copier le code">📋</button>
+        </div>
+      </header>
+
+      <!-- Liste des joueurs (4 emplacements max) -->
+      <div class="players-section">
+        <div class="section-title">
+          <span>Joueurs connectés</span>
+          <span id="player-count">0 / 4</span>
+        </div>
+        <ul id="players-list" class="players-list">
+          <!-- Généré dynamiquement par JS -->
+        </ul>
+      </div>
+
+      <!-- Actions du Lobby -->
+      <footer class="lobby-footer">
+        <button id="btn-leave-lobby" class="btn btn-danger">Quitter</button>
+        <div class="right-actions">
+          <button id="btn-toggle-ready" class="btn btn-secondary">Je suis prêt</button>
+          <button id="btn-start-game" class="btn btn-primary" disabled>Lancer la partie</button>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+
+  <script src="js/lobby.js" type="module"></script>
+</body>
 </html>
