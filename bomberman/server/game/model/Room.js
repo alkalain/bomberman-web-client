@@ -111,8 +111,24 @@ export class Room {
         };
     }
 
+    setPlayerInput(playerId, input) {
+        if (this.roomState !== "playing") {
+            return { ok: false, error: "MATCH_NOT_RUNNING" };
+        }
 
-    start(hostid){
+        return this.currentGame.setInput(playerId, input);
+    }
+
+    placePlayerBomb(playerId) {
+        if (this.roomState !== "playing") {
+            return { ok: false, error: "MATCH_NOT_RUNNING" };
+        }
+
+        return this.currentGame.placeBomb(playerId);
+    }
+
+
+    start(hostId){
         /*
         accept startMatch only from the host, only in lobby,
         and only with at least two connected players.
