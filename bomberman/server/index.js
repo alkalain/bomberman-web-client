@@ -1,19 +1,21 @@
-const path = require("node:path");
-const http = require("node:http");
-const express = require("express");
-const { attachSocketServer } = require("./ws/socketServer");
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { createServer } from "node:http";
+import express from "express";
+import { attachSocketServer } from "./ws/socketServer.js";
 
 const app = express();
-const clientPath = path.resolve(__dirname, "../client");
+const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const clientPath = path.resolve(serverDirectory, "../client");
+
 
 app.use(express.static(clientPath));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 
-const server = http.createServer(app);
+const server = createServer(app);
 attachSocketServer(server);
 
 const PORT = process.env.PORT || 8000;
-
 server.listen(PORT, () => {
   console.log(`Serveur disponible sur http://localhost:${PORT}`);
 });
