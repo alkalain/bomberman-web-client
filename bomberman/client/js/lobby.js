@@ -25,9 +25,12 @@ const btnCopyCode = document.getElementById("btn-copy-code");
 const btnToggleReady = document.getElementById("btn-toggle-ready");
 const btnStartGame = document.getElementById("btn-start-game");
 const btnLeaveLobby = document.getElementById("btn-leave-lobby");
+const btnBackMenuImg = document.getElementById("loading-back-menu");
 
 // --- NAVIGATION ENTRE LES PHASES ---
 function switchScreen(screenName) {
+  if (!menuView || !lobbyView) return;
+
   menuView.classList.remove("active");
   lobbyView.classList.remove("active");
 
@@ -47,7 +50,10 @@ function generateRoomCode() {
 
 // --- INITIALISATION DU LOBBY (Données fictives) ---
 function enterLobby(code, isHost) {
-  const myName = playerNameInput.value.trim() || "Joueur 1";
+  const myName =
+    playerNameInput?.value.trim() ||
+    playerNameInput?.placeholder ||
+    "Joueur 1";
 
   lobbyState = {
     roomCode: code,
@@ -66,6 +72,8 @@ function enterLobby(code, isHost) {
 
 // --- MISE À JOUR DE L'INTERFACE LOBBY ---
 function renderLobby() {
+  if (!displayRoomCode || !playerCountEl || !playersListEl) return;
+
   displayRoomCode.textContent = lobbyState.roomCode;
   playerCountEl.textContent = `${lobbyState.players.length} / ${lobbyState.maxPlayers}`;
   playersListEl.innerHTML = "";
@@ -98,8 +106,8 @@ function renderLobby() {
 
   // Gestion des boutons du joueur courant
   const me = lobbyState.players.find((p) => p.id === lobbyState.currentPlayerId);
-  if (me) {
-    btnToggleReady.textContent = me.isReady ? "Annuler Prêt" : "Je suis prêt";
+  if (me && btnToggleReady && btnStartGame) {
+    btnToggleReady.textContent = me.isReady ? "Annuler Prêt" : "Prêt(e)";
     btnToggleReady.className = me.isReady ? "btn btn-secondary" : "btn btn-primary";
 
     // Seul l'hôte voit/active le bouton Lancer si tout le monde est prêt (min 2 joueurs)
@@ -112,43 +120,75 @@ function renderLobby() {
 // --- ÉVÉNEMENTS UTILISATEUR ---
 
 // 1. Créer une salle depuis le menu
-btnCreateRoom.addEventListener("click", () => {
-  const newCode = generateRoomCode();
-  enterLobby(newCode, true);
-});
+if (btnCreateRoom) {
+  btnCreateRoom.addEventListener("click", () => {
+    const enteredName = playerNameInput?.value.trim() || "";
+    if (!enteredName) {
+      alert("Entrez un pseudo !");
+      return;
+    }
+
+    const newCode = generateRoomCode();
+    enterLobby(newCode, true);
+  });
+}
 
 // 2. Rejoindre une salle depuis le menu
-btnJoinRoom.addEventListener("click", () => {
-  const enteredCode = roomCodeInput.value.trim().toUpperCase();
-  if (enteredCode.length < 4) {
-    alert("Entre un code de salle valide (4 caractères).");
-    return;
-  }
-  enterLobby(enteredCode, false);
-});
+if (btnJoinRoom && roomCodeInput) {
+  btnJoinRoom.addEventListener("click", () => {
+    const enteredName = playerNameInput?.value.trim() || "";
+    if (!enteredName) {
+      alert("Entrez un pseudo !");
+      return;
+    }
+
+    const enteredCode = roomCodeInput.value.trim().toUpperCase();
+    if (!enteredCode) {
+      alert("Entre un code de salle.");
+      return;
+    }
+    enterLobby(enteredCode, false);
+  });
+}
 
 // 3. Copier le code de salle
-btnCopyCode.addEventListener("click", () => {
-  navigator.clipboard.writeText(lobbyState.roomCode);
-  btnCopyCode.textContent = "✅";
-  setTimeout(() => (btnCopyCode.textContent = "📋"), 1500);
-});
+if (btnCopyCode) {
+  btnCopyCode.addEventListener("click", () => {
+    if (!lobbyState.roomCode) return;
+    navigator.clipboard?.writeText(lobbyState.roomCode);
+    btnCopyCode.textContent = "✅";
+    setTimeout(() => (btnCopyCode.textContent = "📋"), 1500);
+  });
+}
 
 // 4. Basculer l'état "Prêt"
-btnToggleReady.addEventListener("click", () => {
-  const me = lobbyState.players.find((p) => p.id === lobbyState.currentPlayerId);
-  if (me) {
-    me.isReady = !me.isReady;
-    renderLobby();
-  }
-});
+if (btnToggleReady) {
+  btnToggleReady.addEventListener("click", () => {
+    const me = lobbyState.players.find((p) => p.id === lobbyState.currentPlayerId);
+    if (me) {
+      me.isReady = !me.isReady;
+      renderLobby();
+    }
+  });
+}
 
 // 5. Lancer la partie (future transition vers la phase de jeu)
-btnStartGame.addEventListener("click", () => {
-  alert(`Lancement de la partie dans la salle ${lobbyState.roomCode} ! (Prochaine étape : Canvas de jeu)`);
-});
+if (btnStartGame) {
+  btnStartGame.addEventListener("click", () => {
+    alert(`Lancement de la partie dans la salle ${lobbyState.roomCode} ! (Prochaine étape : Canvas de jeu)`);
+  });
+}
 
 // 6. Quitter le lobby vers le menu
-btnLeaveLobby.addEventListener("click", () => {
-  switchScreen("menu");
-});
+if (btnLeaveLobby) {
+  btnLeaveLobby.addEventListener("click", () => {
+    switchScreen("menu");
+  });
+}
+
+// 7. Bouton retour au menu
+if (btnBackMenuImg) {
+  btnBackMenuImg.addEventListener("click", () => {
+    switchScreen("menu");
+  });
+}

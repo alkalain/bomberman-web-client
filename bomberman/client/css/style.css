@@ -10,9 +10,7 @@
 
 :root {
   --bg-dark: #12141d;
-  --card-bg: #1e2230;
   --primary: #ff9f1c;
-  --primary-hover: #e58a0c;
   --secondary: #3a86ff;
   --danger: #e63946;
   --success: #2ec4b6;
@@ -20,7 +18,9 @@
   --text-muted: #ffffff;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -38,16 +38,18 @@ body {
   min-height: 100vh;
 }
 
-/* Gestion des phases */
+/* Phases */
 .screen {
   display: none;
   width: 100%;
-  max-width: 600px;
+  max-width: 95vw;
   padding: 20px;
 }
 
 .screen.active {
-  display: block;
+  display: flex;
+  justify-content: center;
+  align-items: center;
   animation: fadeIn 0.25s ease-out;
 }
 
@@ -57,11 +59,10 @@ body {
 }
 
 .card {
-  position: relative;
-  width: 100%;
-  max-width: 600px;
-  min-height: 360px;
-  padding: 0.1rem 2.8rem 2.2rem;
+  width: 640px;
+  max-width: 92vw;
+  height: 460px;
+  padding: 1.4rem 2.2rem;
   border-radius: 20px;
   background: url("../img/fond-cadre.webp") center / 100% 100% no-repeat;
   box-shadow: none;
@@ -73,6 +74,7 @@ body {
   justify-content: center;
 }
 
+/* Logo */
 .logo-container {
   position: relative;
   z-index: 2;
@@ -80,8 +82,8 @@ body {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: 4px;
-  margin-bottom: 20px;
+  margin-top: 0;
+  margin-bottom: 12px;
 }
 
 .game-logo {
@@ -91,16 +93,10 @@ body {
   height: auto;
   object-fit: contain;
   image-rendering: pixelated;
+  transform: translateY(-50px);
 }
 
 /* Menu */
-.game-title {
-  text-align: center;
-  font-size: 2.2rem;
-  margin-bottom: 24px;
-  color: var(--primary);
-}
-
 .form-group,
 .menu-actions,
 .players-section,
@@ -112,7 +108,7 @@ body {
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .form-group label {
@@ -123,7 +119,6 @@ body {
   text-align: center;
 }
 
-/* Champs de saisie (areas d'écriture) intégrés dans le cadre */
 input {
   width: 100%;
   padding: 12px 14px;
@@ -149,8 +144,8 @@ input:focus {
 .menu-actions {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   align-items: center;
+  gap: 14px;
 }
 
 .join-box {
@@ -162,14 +157,64 @@ input:focus {
 }
 
 .join-box input {
+  flex: 1;
+  min-width: 0;
   text-transform: uppercase;
   letter-spacing: 2px;
   font-weight: bold;
 }
 
+/* Boutons image menu (Créer / Rejoindre) */
+.img-action-btn,
+.img-action-btn:hover:not(:disabled),
+.img-action-btn:active:not(:disabled) {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
 
+.img-action-btn img {
+  display: block;
+  max-width: 210px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
 
-/* Lobby Header */
+.img-action-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+}
+
+.img-action-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#btn-join-room,
+#btn-join-room:hover:not(:disabled),
+#btn-join-room:active:not(:disabled) {
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+#btn-join-room img {
+  max-width: 190px;
+  width: auto;
+  max-height: 64px;
+}
+
+/* Lobby */
+#lobby-view .card {
+  padding: 1.8rem 2.6rem;
+}
+
 .lobby-header {
   width: 100%;
   max-width: 440px;
@@ -177,12 +222,14 @@ input:focus {
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  padding-bottom: 20px;
+  gap: 6px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .badge-phase {
+  margin: 5px;
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--primary);
@@ -212,9 +259,8 @@ input:focus {
   font-size: 1.1rem;
 }
 
-/* Liste des joueurs */
 .players-section {
-  margin: 24px 0;
+  margin: 6px auto;
 }
 
 .section-title {
@@ -222,14 +268,14 @@ input:focus {
   justify-content: space-between;
   color: var(--text-muted);
   font-size: 0.9rem;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .players-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 4px;
 }
 
 .player-item {
@@ -237,7 +283,7 @@ input:focus {
   justify-content: space-between;
   align-items: center;
   background: #262b3d;
-  padding: 12px 16px;
+  padding: 5px 10px;
   border-radius: 8px;
 }
 
@@ -287,7 +333,7 @@ input:focus {
   color: var(--text-muted);
 }
 
-/* Boutons intégrés sans fond noir parasite */
+/* Boutons lobby */
 .btn {
   padding: 12px 18px;
   border-radius: 8px;
@@ -310,17 +356,10 @@ input:focus {
   cursor: not-allowed;
 }
 
-.btn-primary,
-.btn-secondary {
-  background: #f9b4c3;
+.btn-primary {
+  background: var(--primary);
   color: #12141d;
-  border-color: #f9b4c3;
-}
-
-.btn-primary:hover:not(:disabled),
-.btn-secondary:hover:not(:disabled) {
-  background: #f39cb0;
-  border-color: #f39cb0;
+  border-color: var(--primary);
 }
 
 .btn-secondary {
@@ -335,24 +374,14 @@ input:focus {
   color: #ffccd5;
 }
 
-#btn-join-room {
-  background: #f9b4c3;
-  color: #12141d;
-  border-color: #f9b4c3;
-}
-
-#btn-join-room:hover:not(:disabled) {
-  background: #f39cb0;
-  border-color: #f39cb0;
-}
-
 .lobby-footer {
   display: flex;
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  padding-top: 16px;
+  margin-top: 6px;
+  padding-top: 6px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -361,4 +390,46 @@ input:focus {
   justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* Bouton image "Retour au menu" */
+.back-menu-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+.loading-img-btn {
+  margin-top: 1rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.loading-img-btn img {
+  display: block;
+  max-width: 210px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.loading-img-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+}
+
+.loading-img-btn:active {
+  transform: scale(0.97);
+}
+
+.loading-img-btn.is-hidden {
+  display: none;
 }
