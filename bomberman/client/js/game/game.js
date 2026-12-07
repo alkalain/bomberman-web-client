@@ -17,6 +17,7 @@ const HAUTEUR = canvas.height;
 canvas.height = (LARGEUR / 100) * 86;
 // ---------- Charge la Map ----------
 let gameMap = null;
+let tileSize = null;
 
 // ---------- Chargement des images ----------
 const {
@@ -49,6 +50,7 @@ socket.addEventListener("message", (event) => {
     message.map,
     canvas.width / message.map.width,
   );
+  tileSize = gameMap.tileSize;
   perso.gameMap = gameMap;
   etat = "selection";
 });
@@ -66,7 +68,6 @@ const perso = new Personnage({
   cooldownBombe: COOLDOWN_BOMBE,
 });
 
-const tileSize = gameMap.tileSize;
 function demarrerJeu() {
   etat = "jeu";
 
@@ -156,6 +157,7 @@ function updateBombes() {
 
 // Y a-t-il une bombe solide à ce pixel ?
 function isBombAtPixel(x, y) {
+  if (!gameMap || !tileSize) return false;
   const col = Math.floor(x / tileSize);
   const row = Math.floor(y / tileSize);
   return bombes.some((b) => b.solide && b.col === col && b.row === row);
@@ -180,23 +182,25 @@ function persoChevauche(b) {
 function loop() {
   //ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (etat === "selection") {
+  if (etat === "selection" && gameMap) {
     gameView.drawSelection({
-      couleurs: couleurs,
-      choix: choix,
-      apercus: apercus,
+      couleurs,
+      choix,
+      apercus,
     });
-  } else {
+  } else if (etat === "jeu" && gameMap) {
     perso.update(touches);
     updateBombes();
     gameView.drawJeu({
-      perso: perso,
-      bombes: bombes,
-      gameMap: gameMap,
-      mapAssets: mapAssets,
-      sprites: sprites,
-      bombSprites: bombSprites,
+      perso,
+      bombes,
+      gameMap,
+      mapAssets,
+      sprites,
+      bombSprites,
     });
+  } else {
+    gameView.clear();
   }
 
   requestAnimationFrame(loop);
