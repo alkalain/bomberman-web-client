@@ -6,16 +6,28 @@ import { attachSocketServer } from "./ws/socketServer.js";
 
 const app = express();
 const serverDirectory = path.dirname(fileURLToPath(import.meta.url));
+const clientDirectory = path.resolve(serverDirectory, "../client");
 const clientPath = path.resolve(serverDirectory, "../client");
+const port = Number(process.env.PORT ?? 8000);
 
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new RangeError(`Invalid PORT: ${process.env.PORT}`);
+}
 
-app.use(express.static(clientPath));
-app.get("/health", (_req, res) => res.json({ ok: true }));
+app.use(express.static(clientDirectory));
+
+app.get("/health", (_request, response) => {
+  response.json({ ok: true });
+});
 
 const server = createServer(app);
 attachSocketServer(server);
 
-const PORT = process.env.PORT || 8000;
-server.listen(PORT, () => {
-  console.log(`Serveur disponible sur http://localhost:${PORT}`);
+server.on("error", (error) => {
+  console.error("HTTP server error:", error);
+  process.exitCode = 1;
+});
+
+server.listen(port, () => {
+  console.log(`Server available at http://localhost:${port}`);
 });
