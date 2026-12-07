@@ -79,9 +79,16 @@ body {
   transform: translateY(-10px);
 }
 
+@font-face {
+    font-family: 'Kiwi Soda';
+    src: url('../fonts/KiwiSoda.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
 .loading-title,
 .loading-detail {
-  font-family: "Silkscreen", monospace;
+  font-family: 'Kiwi Soda', sans-serif;
   font-weight: 700;
   color: #fffef5;
   -webkit-font-smoothing: none;
