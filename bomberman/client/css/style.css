@@ -1,416 +1,417 @@
+/* Variables CSS globales pour centraliser les couleurs et la police du thème marécage */
 :root {
-    --water-bg: #112a22;
-    --water-surface: #1b4d3e;
-    --lilypad-green: #2d6a4f;
-    --lilypad-hover: #40916c;
-    --text-color: #ffffff;
-    --accent-yellow: #d4a373;
-    --font-main: 'Arial Rounded MT Bold', 'Comic Sans MS', sans-serif;
+    --water-bg: #112a22; /* Couleur foncée du fond d'eau en dégradé extérieur */
+    --water-surface: #1b4d3e; /* Couleur plus claire de la surface d'eau au centre */
+    --lilypad-green: #2d6a4f; /* Vert principal des boutons/bordures façon nénuphar */
+    --lilypad-hover: #40916c; /* Vert plus clair au survol des éléments interactifs */
+    --text-color: #ffffff; /* Couleur de texte principale par défaut */
+    --accent-yellow: #d4a373; /* Couleur d'accentuation dorée/sable */
+    --font-main: 'Arial Rounded MT Bold', 'Comic Sans MS', sans-serif; /* Police arrondie avec repli */
 }
 
 /* --- Styles Généraux --- */
 body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    font-family: var(--font-main);
-    background: radial-gradient(circle, var(--water-surface) 0%, var(--water-bg) 100%);
-    color: var(--text-color);
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    margin: 0; /* Supprime les marges externes par défaut du navigateur */
+    padding: 0; /* Supprime les marges internes par défaut du navigateur */
+    width: 100vw; /* Occupe 100 % de la largeur de la fenêtre */
+    height: 100vh; /* Occupe 100 % de la hauteur de la fenêtre */
+    overflow: hidden; /* Empêche le défilement global sur le body */
+    font-family: var(--font-main); /* Applique la police définie dans :root */
+    background: radial-gradient(circle, var(--water-surface) 0%, var(--water-bg) 100%); /* Dégradé radial style eau */
+    color: var(--text-color); /* Applique la couleur de texte par défaut */
+    display: flex; /* Active Flexbox sur le body */
+    justify-content: center; /* Centre horizontalement les enfants directs */
+    align-items: center; /* Centre verticalement les enfants directs */
 }
 
 /* Gestion des écrans (masquer / afficher) */
 .hidden {
-    display: none !important;
+    display: none !important; /* Force le masquage de l'élément prioritairement aux autres règles display */
 }
 
 .screen {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-    padding: 20px;
-    box-sizing: border-box;
-    background-image: url('../img/fondmenu.webp');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
+    display: flex; /* Dispose les éléments en colonne flexible */
+    flex-direction: column; /* Empile les enfants verticalement */
+    align-items: center; /* Centre horizontalement les enfants */
+    justify-content: center; /* Centre verticalement les enfants (surchargé sur #rules-screen) */
+    width: 100%; /* Prend toute la largeur du parent */
+    height: 100%; /* Prend toute la hauteur du parent */
+    position: absolute; /* Superpose les écrans les uns sur les autres */
+    top: 0; /* Colle l'écran en haut */
+    left: 0; /* Colle l'écran à gauche */
+    padding: 20px; /* Ajoute une marge intérieure de sécurité */
+    box-sizing: border-box; /* Inclut padding et bordures dans width/height */
+    background-image: url('../img/fondmenu.webp'); /* Image de fond du menu/écrans */
+    background-repeat: no-repeat; /* Empêche la répétition de l'image de fond */
+    background-position: center; /* Centre l'image de fond */
+    background-size: cover; /* Redimensionne l'image pour couvrir tout l'écran sans déformation */
 }
 
 .logo {
-    position: absolute;
-    top: 30px;
-    width: min(500px, 85vw);
-    height: auto;
-    image-rendering: pixelated;
+    position: absolute; /* Positionne le logo librement en haut de l'écran */
+    top: 30px; /* Distance par rapport au bord supérieur */
+    width: min(500px, 85vw); /* Largeur max de 500px ou 85 % de la largeur d'écran */
+    height: auto; /* Conserve les proportions naturelles de l'image */
+    image-rendering: pixelated; /* Préserve un rendu net/pixelisé pour le logo */
 }
 
 h2 {
-    color: #52b788;
-    font-size: 2.2rem;
-    text-shadow: 2px 2px 0px #081c15;
-    margin-bottom: 15px;
+    color: #52b788; /* Vert clair pour les titres h2 */
+    font-size: 2.2rem; /* Taille du titre */
+    text-shadow: 2px 2px 0px #081c15; /* Ombre portée nette pour améliorer le contraste */
+    margin-bottom: 15px; /* Espace sous le titre */
 }
 
 /* --- Boutons Style Nénuphars --- */
 .lilypad-nav {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 280px;
+    display: flex; /* Aligne les boutons du menu en colonne */
+    flex-direction: column; /* Empile les boutons verticalement */
+    align-items: center; /* Centre les boutons sur l'axe horizontal */
+    width: 280px; /* Largeur fixe du conteneur de navigation */
     margin-top: 130px; /* Évite que les boutons passent sous le logo */
 }
 
 .lilypad-btn {
-    background-color: var(--lilypad-green);
-    border: 3px solid #1b4332;
-    border-radius: 35px;
-    padding: 14px 25px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: white;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-    box-shadow: 0 6px 0px #081c15;
-    text-align: center;
+    background-color: var(--lilypad-green); /* Fond vert nénuphar */
+    border: 3px solid #1b4332; /* Bordure verte plus foncée */
+    border-radius: 35px; /* Coins très arrondis façon galet/nénuphar */
+    padding: 14px 25px; /* Espacement intérieur du bouton */
+    font-size: 1.1rem; /* Taille du texte */
+    font-weight: bold; /* Texte en gras */
+    color: white; /* Couleur du texte */
+    cursor: pointer; /* Affiche la main au survol */
+    transition: all 0.2s ease-in-out; /* Anime en douceur les changements d'état */
+    box-shadow: 0 6px 0px #081c15; /* Effet de relief/épaisseur sous le bouton */
+    text-align: center; /* Centre le texte dans le bouton */
 }
 
 .lilypad-btn:hover {
-    background-color: var(--lilypad-hover);
-    transform: translateY(-3px);
-    box-shadow: 0 9px 0px #081c15;
+    background-color: var(--lilypad-hover); /* Éclaircit le bouton au survol */
+    transform: translateY(-3px); /* Lève légèrement le bouton vers le haut */
+    box-shadow: 0 9px 0px #081c15; /* Allonge l'ombre pour accentuer l'élévation */
 }
 
 .lilypad-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 3px 0px #081c15;
+    transform: translateY(2px); /* Enfonce le bouton lors du clic */
+    box-shadow: 0 3px 0px #081c15; /* Réduit l'ombre pour simuler l'appui */
 }
 
 /* Bouton secondaire (ex: Quitter / Retour) */
 .secondary-btn {
-    margin-top: 15px;
-    background-color: #b7094c;
-    border-color: #890339;
-    box-shadow: 0 6px 0px #4a011d;
+    margin-top: 15px; /* Espace au-dessus du bouton secondaire */
+    background-color: #b7094c; /* Couleur rouge/magenta d'alerte ou retour */
+    border-color: #890339; /* Bordure plus sombre */
+    box-shadow: 0 6px 0px #4a011d; /* Ombre basse assortie */
 }
 
 .secondary-btn:hover {
-    background-color: #c71585;
-    box-shadow: 0 9px 0px #4a011d;
+    background-color: #c71585; /* Teinte plus vive au survol */
+    box-shadow: 0 9px 0px #4a011d; /* Ombre plus marquée au survol */
 }
 
 .secondary-btn:active {
-    box-shadow: 0 3px 0px #4a011d;
+    box-shadow: 0 3px 0px #4a011d; /* Ombre réduite lors du clic */
 }
 
 /* --- Écran de Jeu (Canvas) --- */
 #game-screen {
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: rgba(0, 0, 0, 0.4); /* Voile sombre semi-transparent au-dessus du fond */
 }
 
 #game-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background: #081c15;
-    padding: 15px;
-    border-radius: 12px;
-    border: 4px solid var(--lilypad-green);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-    max-width: 95vw;
+    display: flex; /* Centre le canvas à l'intérieur du cadre */
+    justify-content: center; /* Centrage horizontal */
+    align-items: center; /* Centrage vertical */
+    background: #081c15; /* Fond très sombre autour du canvas */
+    padding: 15px; /* Espace intérieur autour du canvas */
+    border-radius: 12px; /* Coins arrondis du cadre */
+    border: 4px solid var(--lilypad-green); /* Bordure verte autour de la zone de jeu */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); /* Ombre portée extérieure prononcée */
+    max-width: 95vw; /* Empêche le cadre de dépasser la largeur de l'écran */
 }
 
 #game {
-    display: block;
-    max-width: 100%;
-    height: auto;
+    display: block; /* Évite l'espace blanc sous les éléments inline/inline-block */
+    max-width: 100%; /* S'adapte aux petits écrans */
+    height: auto; /* Garde les proportions du canvas */
 }
 
 /* =========================================================
    STYLES DE L'ÉCRAN DES RÈGLES (#rules-screen)
    ========================================================= */
 #rules-screen {
-    justify-content: flex-start;
-    overflow-y: auto;
-    padding: 24px 16px;
-    box-sizing: border-box;
+    justify-content: flex-start; /* Aligne le contenu en haut pour ne pas couper le haut au scroll */
+    overflow-y: auto; /* Active le défilement vertical si les règles dépassent la hauteur */
+    padding: 24px 16px; /* Marges intérieures haut/bas et gauche/droite */
+    box-sizing: border-box; /* Inclut le padding dans la taille totale */
 }
 
 .bc-rules-wrapper {
-    width: 100%;
-    max-width: 920px;
-    margin: 0 auto 24px auto;
-    background: rgba(13, 38, 28, 0.92);
-    border: 3px solid #4ade80;
-    border-radius: 20px;
-    padding: 24px 28px;
-    box-sizing: border-box;
-    color: #ecfdf5;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-    text-align: left;
-    font-family: inherit;
+    width: 100%; /* Prend toute la largeur disponible jusqu'à max-width */
+    max-width: 920px; /* Limite la largeur pour garder une lecture confortable */
+    margin: 0 auto 24px auto; /* Centre horizontalement et laisse 24px en bas */
+    background: rgba(13, 38, 28, 0.92); /* Fond vert sombre translucide */
+    border: 3px solid #4ade80; /* Bordure verte lumineuse */
+    border-radius: 20px; /* Coins arrondis */
+    padding: 24px 28px; /* Espacement interne de la carte principale */
+    box-sizing: border-box; /* Inclut padding et bordure dans la largeur */
+    color: #ecfdf5; /* Texte vert très pâle lisible */
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); /* Ombre portée */
+    text-align: left; /* Aligne le contenu à gauche par défaut */
+    font-family: inherit; /* Hérite de la police du parent */
 }
 
 .bc-rules-header {
-    text-align: center;
-    margin-bottom: 20px;
-    border-bottom: 1px dashed rgba(74, 222, 128, 0.35);
-    padding-bottom: 14px;
+    text-align: center; /* Centre le titre et le sous-titre */
+    margin-bottom: 20px; /* Espace avant la grille des règles */
+    border-bottom: 1px dashed rgba(74, 222, 128, 0.35); /* Ligne pointillée de séparation */
+    padding-bottom: 14px; /* Espace entre le texte et la ligne pointillée */
 }
 
 .bc-rules-header h2 {
-    margin: 0 0 8px 0;
-    font-size: 1.8rem;
-    color: #86efac;
+    margin: 0 0 8px 0; /* Marge basse sous le titre */
+    font-size: 1.8rem; /* Taille du titre de l'écran des règles */
+    color: #86efac; /* Vert menthe clair */
 }
 
 .bc-rules-subtitle {
-    margin: 0;
-    font-size: 0.98rem;
-    color: #bbf7d0;
+    margin: 0; /* Supprime les marges par défaut du paragraphe */
+    font-size: 0.98rem; /* Taille du sous-titre */
+    color: #bbf7d0; /* Vert pastel */
 }
 
 .bc-rules-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
+    display: grid; /* Disposition en grille responsive */
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); /* Colonnes d'au moins 260px qui s'adaptent */
+    gap: 16px; /* Espace entre les cartes de règles */
+    margin-bottom: 22px; /* Espace avant la section des bonus */
 }
 
 .bc-rule-card {
-    background: rgba(6, 78, 59, 0.45);
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    border-radius: 14px;
-    padding: 16px;
+    background: rgba(6, 78, 59, 0.45); /* Fond vert foncé translucide pour chaque carte */
+    border: 1px solid rgba(74, 222, 128, 0.35); /* Bordure fine discrète */
+    border-radius: 14px; /* Coins arrondis de la carte */
+    padding: 16px; /* Espacement intérieur de la carte */
 }
 
 .bc-rule-card h3 {
-    margin: 0 0 10px 0;
-    font-size: 1.1rem;
-    color: #fde047;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    margin: 0 0 10px 0; /* Espace sous le titre de la carte */
+    font-size: 1.1rem; /* Taille du titre de carte */
+    color: #fde047; /* Jaune vif pour mettre en valeur les titres */
+    display: flex; /* Aligne icône/texte horizontalement */
+    align-items: center; /* Centre verticalement le contenu du titre */
+    gap: 8px; /* Espace entre les éléments internes */
 }
 
 .bc-rule-card p,
 .bc-rule-card li {
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: #d1fae5;
-    margin: 0 0 6px 0;
+    font-size: 0.92rem; /* Taille de texte compacte et lisible */
+    line-height: 1.5; /* Interligne confortable */
+    color: #d1fae5; /* Couleur de texte claire */
+    margin: 0 0 6px 0; /* Petit espacement entre les lignes/items */
 }
 
 .bc-rule-card ul {
-    padding-left: 18px;
-    margin: 0;
+    padding-left: 18px; /* Indentation des puces de liste */
+    margin: 0; /* Supprime les marges externes de la liste */
 }
 
 .bc-kbd {
-    display: inline-block;
-    background: #064e3b;
-    border: 1px solid #34d399;
-    border-bottom-width: 3px;
-    border-radius: 6px;
-    padding: 2px 7px;
-    font-family: monospace;
-    font-size: 0.85rem;
-    color: #ffffff;
-    font-weight: bold;
+    display: inline-block; /* Permet de styler comme une touche clavier sans casser la ligne */
+    background: #064e3b; /* Fond vert sombre façon touche */
+    border: 1px solid #34d399; /* Contour vert émeraude */
+    border-bottom-width: 3px; /* Bordure inférieure plus épaisse pour l'effet touche 3D */
+    border-radius: 6px; /* Coins légèrement arrondis */
+    padding: 2px 7px; /* Espacement interne de la touche */
+    font-family: monospace; /* Police chasse fixe pour les touches/lettres */
+    font-size: 0.85rem; /* Taille légèrement réduite */
+    color: #ffffff; /* Texte blanc */
+    font-weight: bold; /* Texte en gras */
 }
 
 .bc-powerups-title {
-    margin: 0 0 12px 0;
-    font-size: 1.15rem;
-    color: #86efac;
+    margin: 0 0 12px 0; /* Marge basse avant la rangée de bonus */
+    font-size: 1.15rem; /* Taille du titre de section bonus */
+    color: #86efac; /* Vert clair */
 }
 
 .bc-powerups-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 12px;
-    margin-bottom: 24px;
+    display: grid; /* Disposition en grille pour les bonus */
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); /* Colonnes responsives d'au moins 190px */
+    gap: 12px; /* Espace entre les cartes bonus */
+    margin-bottom: 24px; /* Espace avant la zone de démonstration */
 }
 
 .bc-powerup-item {
-    background: rgba(15, 23, 42, 0.55);
-    border: 1px solid rgba(134, 239, 172, 0.25);
-    border-radius: 12px;
-    padding: 12px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
+    background: rgba(15, 23, 42, 0.55); /* Fond bleu-ardoise sombre translucide */
+    border: 1px solid rgba(134, 239, 172, 0.25); /* Bordure verte très subtile */
+    border-radius: 12px; /* Coins arrondis */
+    padding: 12px; /* Espacement intérieur */
+    display: flex; /* Aligne l'icône et la description côte à côte */
+    align-items: flex-start; /* Aligne en haut l'icône et le texte */
+    gap: 10px; /* Espace entre l'icône et le texte */
 }
 
 .bc-powerup-icon {
-    font-size: 1.6rem;
-    line-height: 1;
+    font-size: 1.6rem; /* Taille de l'emoji/icône du bonus */
+    line-height: 1; /* Hauteur de ligne compacte pour centrer visuellement l'icône */
 }
 
 .bc-powerup-info strong {
-    display: block;
-    color: #fef08a;
-    font-size: 0.95rem;
-    margin-bottom: 3px;
+    display: block; /* Place le nom du bonus sur sa propre ligne */
+    color: #fef08a; /* Jaune pâle pour le nom du bonus */
+    font-size: 0.95rem; /* Taille du nom du bonus */
+    margin-bottom: 3px; /* Petit espace avant la description */
 }
 
 .bc-powerup-info span {
-    font-size: 0.84rem;
-    color: #a7f3d0;
-    line-height: 1.35;
-    display: block;
+    font-size: 0.84rem; /* Taille de texte de description */
+    color: #a7f3d0; /* Vert clair doux */
+    line-height: 1.35; /* Interligne compact */
+    display: block; /* Assure un comportement bloc sous le titre */
 }
 
 /* Mini-simulateur d'entraînement */
 .bc-demo-box {
-    background: rgba(4, 47, 46, 0.65);
-    border: 2px solid #2dd4bf;
-    border-radius: 16px;
-    padding: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    background: rgba(4, 47, 46, 0.65); /* Fond vert-sarcelle foncé translucide */
+    border: 2px solid #2dd4bf; /* Bordure turquoise */
+    border-radius: 16px; /* Coins arrondis */
+    padding: 16px; /* Espacement intérieur */
+    display: flex; /* Dispose les infos et la grille côte à côte */
+    flex-wrap: wrap; /* Passe à la ligne sur écrans plus étroits */
+    align-items: center; /* Centre verticalement les blocs */
+    justify-content: space-between; /* Répartit l'espace entre texte et grille */
+    gap: 16px; /* Espace entre la colonne info et la grille */
 }
 
 .bc-demo-info {
-    flex: 1 1 260px;
+    flex: 1 1 260px; /* Grandeur flexible avec base minimale de 260px */
 }
 
 .bc-demo-info h3 {
-    margin: 0 0 8px 0;
-    color: #5eead4;
-    font-size: 1.1rem;
+    margin: 0 0 8px 0; /* Espace sous le titre de la démo */
+    color: #5eead4; /* Turquoise clair */
+    font-size: 1.1rem; /* Taille du titre */
 }
 
 .bc-demo-info p {
-    margin: 0 0 10px 0;
-    font-size: 0.9rem;
-    color: #ccfbf1;
-    line-height: 1.45;
+    margin: 0 0 10px 0; /* Espace sous le message d'état/consigne */
+    font-size: 0.9rem; /* Taille du texte d'aide */
+    color: #ccfbf1; /* Turquoise très pâle */
+    line-height: 1.45; /* Interligne lisible */
 }
 
 .bc-demo-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: flex; /* Aligne les boutons de contrôle de la démo */
+    flex-wrap: wrap; /* Permet le retour à la ligne des boutons */
+    gap: 8px; /* Espace horizontal et vertical entre les boutons */
 }
 
 .bc-demo-btn {
-    background: #0d9488;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 0.85rem;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.1s, background 0.15s;
+    background: #0d9488; /* Fond bleu-vert sarcelle */
+    color: #fff; /* Texte blanc */
+    border: none; /* Pas de bordure */
+    border-radius: 8px; /* Coins légèrement arrondis */
+    padding: 7px 12px; /* Espacement intérieur du bouton */
+    font-size: 0.85rem; /* Taille du texte du bouton */
+    font-weight: bold; /* Texte en gras */
+    cursor: pointer; /* Curseur main au survol */
+    transition: transform 0.1s, background 0.15s; /* Transition rapide sur le survol/clic */
 }
 
 .bc-demo-btn:hover {
-    background: #14b8a6;
-    transform: translateY(-1px);
+    background: #14b8a6; /* Teinte plus claire au survol */
+    transform: translateY(-1px); /* Légère élévation au survol */
 }
 
 .bc-demo-arena {
-    display: grid;
-    grid-template-columns: repeat(7, 36px);
-    grid-template-rows: repeat(5, 36px);
-    gap: 3px;
-    background: #022c22;
-    padding: 8px;
-    border-radius: 12px;
-    border: 2px solid #10b981;
-    margin: 0 auto;
+    display: grid; /* Grille de la mini-arène */
+    grid-template-columns: repeat(7, 36px); /* 7 colonnes de 36px chacune */
+    grid-template-rows: repeat(5, 36px); /* 5 lignes de 36px chacune */
+    gap: 3px; /* Espacement de 3px entre chaque case */
+    background: #022c22; /* Fond très sombre entre les cases */
+    padding: 8px; /* Bordure intérieure autour de la grille */
+    border-radius: 12px; /* Coins arrondis de l'arène */
+    border: 2px solid #10b981; /* Bordure verte */
+    margin: 0 auto; /* Centre la grille horizontalement si besoin */
 }
 
 .bc-cell {
-    width: 36px;
-    height: 36px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.25rem;
-    user-select: none;
-    background: #065f46;
+    width: 36px; /* Largeur d'une case */
+    height: 36px; /* Hauteur d'une case */
+    border-radius: 6px; /* Coins arrondis d'une case */
+    display: flex; /* Centre l'emoji/contenu de la case */
+    align-items: center; /* Centrage vertical */
+    justify-content: center; /* Centrage horizontal */
+    font-size: 1.25rem; /* Taille des emojis dans la case */
+    user-select: none; /* Empêche la sélection accidentelle des emojis au clic rapide */
+    background: #065f46; /* Couleur par défaut d'une case libre (herbe/eau) */
 }
 
 .bc-cell.rock {
-    background: #334155;
-    box-shadow: inset 0 -3px 0 #1e293b;
+    background: #334155; /* Gris ardoise pour un rocher indestructible */
+    box-shadow: inset 0 -3px 0 #1e293b; /* Ombre interne basse pour donner du relief */
 }
 
 .bc-cell.reed {
-    background: #92400e;
-    box-shadow: inset 0 -3px 0 #78350f;
+    background: #92400e; /* Brun/ocre pour un roseau destructible */
+    box-shadow: inset 0 -3px 0 #78350f; /* Ombre interne basse pour le relief */
 }
 
 .bc-cell.flame {
-    background: #f97316;
-    box-shadow: 0 0 10px #fb923c;
+    background: #f97316; /* Orange vif pour une case en flammes */
+    box-shadow: 0 0 10px #fb923c; /* Halo lumineux orangé autour de la flamme */
 }
 
 .bc-rules-footer {
-    width: 100%;
-    text-align: center;
-    margin-top: 8px;
+    width: 100%; /* Prend toute la largeur sous la carte des règles */
+    text-align: center; /* Centre le bouton de retour */
+    margin-top: 8px; /* Espace au-dessus du pied de section */
 }
 
 /* --- Boutons-images --- */
 .img-btn {
-    display: block;
-    border: none;
-    background-color: transparent;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: contain;
-    cursor: pointer;
-    padding: 0;
-    font-size: 0;
-    color: transparent;
-    transition: transform 0.2s ease, filter 0.2s ease;
-    aspect-ratio: 640 / 290;
+    display: block; /* Comportement bloc pour appliquer largeur et marges auto */
+    border: none; /* Supprime la bordure native du bouton */
+    background-color: transparent; /* Fond transparent pour laisser voir l'image */
+    background-repeat: no-repeat; /* N'affiche l'image qu'une seule fois */
+    background-position: center; /* Centre l'image dans le bouton */
+    background-size: contain; /* Ajuste l'image entière dans le bouton sans la couper */
+    cursor: pointer; /* Curseur main au survol */
+    padding: 0; /* Supprime le padding interne */
+    font-size: 0; /* Masque visuellement le texte interne du bouton */
+    color: transparent; /* Sécurité supplémentaire pour ne pas afficher le texte */
+    transition: transform 0.2s ease, filter 0.2s ease; /* Animation fluide au survol/clic */
+    aspect-ratio: 640 / 290; /* Verrouille le ratio largeur/hauteur de l'image bouton */
 }
 
 .img-btn:hover {
-    transform: translateY(-3px) scale(1.04);
-    filter: brightness(1.15);
+    transform: translateY(-3px) scale(1.04); /* Soulève et agrandit légèrement le bouton */
+    filter: brightness(1.15); /* Éclaircit légèrement l'image au survol */
 }
 
 .img-btn:active {
-    transform: translateY(2px) scale(0.98);
+    transform: translateY(2px) scale(0.98); /* Réduit et abaisse légèrement le bouton au clic */
 }
 
 .btn-img-multi {
-    background-image: url('../img/cree.png');
-    width: 280px;
+    background-image: url('../img/cree.png'); /* Image du bouton "Créer une partie" */
+    width: 280px; /* Largeur du bouton */
 }
 
 .btn-img-join {
-    background-image: url('../img/rejoindre.png');
-    width: 280px;
-    margin-bottom: -5%;
+    background-image: url('../img/rejoindre.png'); /* Image du bouton "Rejoindre une Partie" */
+    width: 280px; /* Largeur du bouton */
+    margin-bottom: -5%; /* Rapproche le bouton suivant du bouton rejoindre */
 }
 
 .btn-img-rules {
-    background-image: url('../img/regles.png');
-    width: 280px;
+    background-image: url('../img/regles.png'); /* Image du bouton "Règles du Marécage" */
+    width: 280px; /* Largeur du bouton */
 }
 
 .btn-img-back {
-    background-image: url('../img/revenir.png');
-    width: 280px;
+    background-image: url('../img/revenir.png'); /* Image du bouton "Retour au Menu" */
+    width: 280px; /* Largeur du bouton */
     margin: -10px auto 0 auto; /* Centre le bouton sous la boîte des règles */
 }
