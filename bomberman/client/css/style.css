@@ -1,3 +1,12 @@
+/* Déclaration de la police locale Kiwi Soda */
+@font-face {
+  font-family: 'Kiwi Soda';
+  src: url('./font/KiwiSoda.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Conteneur général prévu pour la zone de jeu */
 #game-container {
   width: 100%;
@@ -237,14 +246,16 @@ input:focus {
 
 /* Encadré affichant le libellé, le code de salle et le bouton copier */
 .room-code-box {
-  background: #141722;
-  padding: 8px 10px;
+  background: url("../img/encadre.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  padding: 8px 24px;
   border-radius: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px dashed var(--primary);
+  border: none;
   flex-shrink: 0;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
 }
 
 /* Libellé "Code de salle :" sur une seule ligne */
@@ -253,8 +264,9 @@ input:focus {
   white-space: nowrap;
 }
 
-/* Code de salle mis en valeur */
+/* Code de salle mis en valeur avec une police simple et très lisible */
 .room-code-box strong {
+  font-family: Arial, Helvetica, sans-serif;
   font-size: 1.15rem;
   letter-spacing: 2px;
   color: var(--primary);
@@ -288,38 +300,53 @@ input:focus {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
-/* Carte d'un joueur connecté */
+/* Carte d'un joueur encadrée avec encadre.webp */
 .player-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #262b3d;
-  padding: 5px 10px;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  background: url("../img/encadre.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  padding: 7px 42px;
   border-radius: 8px;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
 }
 
 /* Emplacement libre en attente d'un joueur */
 .player-item.empty {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px dashed rgba(255, 255, 255, 0.12);
   color: var(--text-muted);
   font-style: italic;
+  opacity: 0.85;
 }
 
-/* Regroupement avatar, nom et badge HÔTE */
+/* Regroupement avatar, nom et badge HÔTE sans débordement */
 .player-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.player-info > span:not(.avatar):not(.host-tag) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Pastille couleur/avatar du joueur */
 .avatar {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 2px solid white;
 }
@@ -327,6 +354,7 @@ input:focus {
 /* Badge indiquant l'hôte de la partie */
 .host-tag {
   font-size: 0.7rem;
+  flex-shrink: 0;
   background: var(--primary);
   color: #12141d;
   padding: 2px 6px;
@@ -334,23 +362,26 @@ input:focus {
   font-weight: bold;
 }
 
-/* Badge de statut (Prêt / En attente) */
+/* Badge de statut (Prêt / En attente) sans fond */
 .status-badge {
+  background: transparent;
   font-size: 0.85rem;
   font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 4px 10px;
   border-radius: 20px;
 }
 
 /* Style du statut "Prêt" */
 .status-ready {
-  background: rgba(46, 196, 182, 0.15);
+  background: transparent;
   color: var(--success);
 }
 
 /* Style du statut "En attente..." */
 .status-waiting {
-  background: rgba(255, 255, 255, 0.08);
+  background: transparent;
   color: var(--text-muted);
 }
 

@@ -196,7 +196,7 @@ class LobbyView {
           ${player.isHost ? '<span class="host-tag">HÔTE</span>' : ""}
         </div>
         <span class="status-badge ${player.isReady ? "status-ready" : "status-waiting"}">
-          ${player.isReady ? "✔ Prêt" : "En attente..."}
+          ${player.isReady ? "Prêt" : "En attente..."}
         </span>
       `;
       this.playersListEl.appendChild(li);
