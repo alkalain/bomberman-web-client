@@ -2,97 +2,107 @@
    loading screen
    ========================================= */
 
+/* Réinitialise les marges et fixe la taille de base du body */
 body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
+    margin: 0; /* Supprime les marges extérieures par défaut du navigateur */
+    width: 100%; /* Occupe 100 % de la largeur disponible */
+    height: 100%; /* Occupe 100 % de la hauteur disponible */
 }
 
+/* Conteneur principal de jeu avec image de fond plein écran */
 #game-container {
-    width: 100%;
-    min-height: 100vh;
-    background-image: url("../img/fond-accueil.webp");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    width: 100%; /* Prend toute la largeur du parent */
+    min-height: 100vh; /* Garantit une hauteur minimale égale à celle de la fenêtre */
+    background-image: url("../img/fond-accueil.webp"); /* Image d'arrière-plan de l'accueil/jeu */
+    background-size: cover; /* Couvre toute la zone sans déformer l'image */
+    background-position: center; /* Centre l'image d'arrière-plan */
+    background-repeat: no-repeat; /* Empêche la répétition de l'image */
 }
 
+/* Voile plein écran qui recouvre l'interface pendant le chargement */
 .loading-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  background: rgba(8, 22, 16, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  position: fixed; /* Fixe l'overlay par rapport à la fenêtre (viewport) */
+  inset: 0; /* Raccourci pour top: 0; right: 0; bottom: 0; left: 0; */
+  z-index: 9999; /* Place l'overlay au-dessus des autres éléments de la page */
+  display: flex; /* Active Flexbox pour centrer la carte de chargement */
+  align-items: center; /* Centre verticalement la carte */
+  justify-content: center; /* Centre horizontalement la carte */
+  padding: 1.5rem; /* Ajoute une marge intérieure de sécurité autour de l'overlay */
+  background: rgba(8, 22, 16, 0.55); /* Fond vert très sombre semi-transparent */
+  backdrop-filter: blur(8px); /* Floute l'arrière-plan visible derrière l'overlay */
+  -webkit-backdrop-filter: blur(8px); /* Préfixe Safari/WebKit pour l'effet de flou d'arrière-plan */
+  opacity: 1; /* Visible par défaut */
+  visibility: visible; /* Rend l'élément visible dans le flux/accessibilité quand affiché */
+  transition: opacity 0.2s ease, visibility 0.2s ease; /* Anime l'apparition et la disparition */
 }
 
+/* État masqué de l'overlay (piloté par la classe .is-hidden en JS) */
 .loading-overlay.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity: 0; /* Rend l'overlay transparent */
+  visibility: hidden; /* Cache l'overlay une fois l'opacité à 0 */
+  pointer-events: none; /* Désactive les clics et interactions sur l'overlay masqué */
 }
 
+/* Carte centrale contenant le logo, les textes et la barre de chargement */
 .loading-card {
-  position: relative;
-  z-index: 10000;
-  width: 100%;
-  max-width: 600px;
-  min-height: 360px;
-  padding: 0.5rem 2.4rem 1.8rem;
-  border-radius: 20px;
-  background: url("../img/cadre-fond.webp") center / 100% 100% no-repeat;
-  color: #ffffff;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  overflow: hidden;
+  position: relative; /* Sert de référence de positionnement pour ses enfants */
+  z-index: 10000; /* S'assure que la carte reste au-dessus de l'overlay */
+  width: 100%; /* Prend la largeur disponible jusqu'à max-width */
+  max-width: 600px; /* Limite la largeur maximale de la carte */
+  min-height: 360px; /* Hauteur minimale pour conserver la forme du cadre */
+  padding: 0.5rem 2.4rem 1.8rem; /* Marges intérieures (haut, côtés, bas) */
+  border-radius: 20px; /* Arrondit les angles de la carte */
+  background: url("../img/cadre-fond.webp") center / 100% 100% no-repeat; /* Image de cadre étirée sur toute la carte */
+  color: #ffffff; /* Couleur de texte blanche par défaut */
+  text-align: center; /* Centre le texte à l'intérieur de la carte */
+  display: flex; /* Organise le contenu en colonne flexible */
+  flex-direction: column; /* Empile les blocs de haut en bas */
+  align-items: center; /* Centre les éléments horizontalement */
+  justify-content: space-between; /* Répartit l'espace vertical entre haut et bas */
+  overflow: hidden; /* Coupe tout débordement hors de la carte */
 }
 
+/* Regroupe l'en-tête et le pied de la carte au-dessus du fond */
 .loading-header,
 .loading-footer {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  position: relative; /* Permet d'appliquer un z-index */
+  z-index: 2; /* Place ces blocs au-dessus de l'arrière-plan */
+  width: 100%; /* Occupe toute la largeur interne de la carte */
+  display: flex; /* Utilise Flexbox pour aligner les éléments internes */
+  flex-direction: column; /* Empile les éléments verticalement */
+  align-items: center; /* Centre les éléments horizontalement */
 }
 
+/* Décalage supérieur de l'en-tête */
 .loading-header {
-    margin-top: 10px;
+    margin-top: 10px; /* Ajoute un léger espace en haut de l'en-tête */
 }
 
+/* Logo affiché en haut de l'écran de chargement */
 .loading-logo {
-  display: block;
-  max-width: 260px;
-  width: 100%;
-  height: auto;
-  transform: translateY(-10px);
+  display: block; /* Supprime l'espacement inline sous l'image */
+  max-width: 260px; /* Limite la largeur maximale du logo */
+  width: 100%; /* S'adapte à la largeur disponible */
+  height: auto; /* Conserve les proportions d'origine de l'image */
+  transform: translateY(-10px); /* Remonte légèrement le logo de 10px */
 }
 
+/* Déclaration de la police personnalisée pixel/arcade 'Kiwi Soda' */
 @font-face {
-    font-family: 'Kiwi Soda';
-    src: url('../fonts/KiwiSoda.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
+    font-family: 'Kiwi Soda'; /* Nom de la police utilisable dans font-family */
+    src: url('../fonts/KiwiSoda.ttf') format('truetype'); /* Chemin et format du fichier de police */
+    font-weight: normal; /* Graisse normale par défaut */
+    font-style: normal; /* Style normal (non italique) */
 }
 
+/* Styles typographiques communs au titre et au texte de détail */
 .loading-title,
 .loading-detail {
-  font-family: 'Kiwi Soda', sans-serif;
-  font-weight: 700;
-  color: #fffef5;
-  -webkit-font-smoothing: none;
-  font-smooth: never;
+  font-family: 'Kiwi Soda', sans-serif; /* Utilise 'Kiwi Soda' avec repli sans-serif */
+  font-weight: 700; /* Texte en gras */
+  color: #fffef5; /* Blanc cassé très clair */
+  -webkit-font-smoothing: none; /* Désactive l'adoucissement WebKit pour garder un rendu net */
+  font-smooth: never; /* Désactive le lissage de police quand supporté */
   /* Contour noir pixel net tout autour des lettres */
   text-shadow:
     -2px -2px 0 #111611,
@@ -105,87 +115,96 @@ body {
      2px  2px 0 #111611,
      0px  3px 0 #111611;
 }
+
+/* Titre principal de chargement */
 .loading-title {
-  margin: 0 0 0.35rem;
-  font-size: 1.45rem;
+  margin: 0 0 0.35rem; /* Pas de marge en haut, petit espace sous le titre */
+  font-size: 1.45rem; /* Taille du titre principal */
 }
 
+/* Texte secondaire décrivant l'étape de chargement */
 .loading-detail {
-  margin: 0 0 0.9rem;
-  font-size: 0.85rem;
-  color: #f3f7e8;
+  margin: 0 0 0.9rem; /* Espace sous le texte de détail avant la barre */
+  font-size: 0.85rem; /* Taille plus petite que le titre */
+  color: #f3f7e8; /* Teinte vert-blanc très pâle */
 }
 
 
 /* Barre de progression style pixel art vert */
 .loading-bar-track {
-  width: 100%;
-  max-width: 420px;
-  height: 24px;
-  padding: 3px;
-  border-radius: 999px;
-  border: 3px solid #122414;
-  background: #17331e;
-  overflow: hidden;
+  width: 100%; /* Prend toute la largeur disponible jusqu'à max-width */
+  max-width: 420px; /* Limite la largeur de la barre de chargement */
+  height: 24px; /* Hauteur fixe de la piste de chargement */
+  padding: 3px; /* Marge intérieure entre le bord de la piste et la barre animée */
+  border-radius: 999px; /* Forme très arrondie (pilule) */
+  border: 3px solid #122414; /* Bordure extérieure vert très foncé */
+  background: #17331e; /* Fond sombre de la piste */
+  overflow: hidden; /* Masque la barre animée lorsqu'elle sort de la piste */
 }
 
+/* Partie animée qui défile à l'intérieur de la barre de chargement */
 .loading-bar-fill {
-  width: 48%;
-  height: 100%;
-  border-radius: 999px;
+  width: 48%; /* Largeur de la bande animée par rapport à la piste */
+  height: 100%; /* Remplit toute la hauteur intérieure de la piste */
+  border-radius: 999px; /* Coins arrondis sur la bande animée */
   background: repeating-linear-gradient(
-    -45deg,
-    #78e028,
-    #78e028 10px,
-    #55be17 10px,
-    #55be17 20px
-  );
-  border: 1px solid #c9ff8a;
-  animation: loadingPondSlide 1.35s infinite ease-in-out;
+    -45deg, /* Angle diagonal des rayures */
+    #78e028, /* Vert clair de la première rayure */
+    #78e028 10px, /* Fin de la rayure vert clair à 10px */
+    #55be17 10px, /* Début de la rayure vert plus foncé à 10px */
+    #55be17 20px /* Fin du motif répété tous les 20px */
+  ); /* Motif rayé diagonal vert style rétro/marécage */
+  border: 1px solid #c9ff8a; /* fine bordure vert citron lumineux */
+  animation: loadingPondSlide 1.35s infinite ease-in-out; /* Animation continue en boucle de 1,35 s */
 }
 
 /* Bouton image "Retour au menu" */
 .loading-img-btn {
-  margin-top: 1rem;
-  padding: 0;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.12s ease, filter 0.12s ease;
+  margin-top: 1rem; /* Espace au-dessus du bouton sous la barre */
+  padding: 0; /* Supprime le padding par défaut du bouton */
+  border: none; /* Supprime la bordure native du bouton */
+  background: transparent; /* Fond transparent pour laisser voir l'image */
+  cursor: pointer; /* Affiche le curseur main au survol */
+  display: inline-flex; /* Centre l'image à l'intérieur du bouton */
+  align-items: center; /* Alignement vertical centré */
+  justify-content: center; /* Alignement horizontal centré */
+  transition: transform 0.12s ease, filter 0.12s ease; /* Transition rapide au survol et au clic */
 }
 
+/* Image placée à l'intérieur du bouton "Retour au menu" */
 .loading-img-btn img {
-  display: block;
-  max-width: 210px;
-  width: 100%;
-  height: auto;
-  image-rendering: pixelated;
+  display: block; /* Évite l'espace indésirable sous l'image */
+  max-width: 210px; /* Largeur maximale de l'image du bouton */
+  width: 100%; /* S'adapte à la largeur disponible */
+  height: auto; /* Conserve les proportions de l'image */
+  image-rendering: pixelated; /* Garde un rendu pixelisé net */
 }
 
+/* Effet au survol du bouton image */
 .loading-img-btn:hover {
-  transform: scale(1.05);
-  filter: brightness(1.06);
+  transform: scale(1.05); /* Agrandit légèrement le bouton */
+  filter: brightness(1.06); /* Éclaircit très légèrement l'image */
 }
 
+/* Effet lors de l'appui (clic actif) sur le bouton image */
 .loading-img-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.97); /* Réduit légèrement le bouton pour simuler l'enfoncement */
 }
 
+/* Masque le bouton retour lorsqu'aucune fonction d'annulation n'est active */
 .loading-img-btn.is-hidden {
-  display: none;
+  display: none; /* Retire complètement le bouton de l'affichage */
 }
 
+/* Animation de translation horizontale de la barre de chargement */
 @keyframes loadingPondSlide {
   0% {
-    transform: translateX(-85%);
+    transform: translateX(-85%); /* Départ à gauche hors/au bord de la piste */
   }
   50% {
-    transform: translateX(65%);
+    transform: translateX(65%); /* Passage vers la droite à mi-animation */
   }
   100% {
-    transform: translateX(215%);
+    transform: translateX(215%); /* Sortie vers la droite en fin de boucle */
   }
 }
