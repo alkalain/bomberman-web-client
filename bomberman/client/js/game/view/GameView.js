@@ -332,12 +332,7 @@ export class GameView {
         );
       }
 
-      const textePv = document.createElement("span");
-      textePv.className = "lives-count-text";
-      textePv.textContent = enVie ? `${pvActuels} / ${MAX_PV} PV` : "0 PV (Mort)";
-
       containerPv.appendChild(iconsWrapper);
-      containerPv.appendChild(textePv);
       tdPv.appendChild(containerPv);
 
       tr.appendChild(tdRang);
