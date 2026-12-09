@@ -5,9 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>BoomBastic Frogz</title>
     <link rel="stylesheet" href="css/style.css" />
-      
-    <script src="js/game/menu.js" type="module"></script> <!-- js pour gerer l'affichage des menus (sakina) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
+    <script src="js/game/menu.js" type="module"></script> <!-- js pour gerer l'affichage des menus (sakina) -->
+    <script src="js/lobby.js"></script>
   </head>
 
   <body>
@@ -107,5 +109,87 @@
       </div>
     </div>
 
+
+    
+    <!-- INTERFACE 1 : CRÉER UNE PARTIE (pseudo uniquement) -->
+    <section id="create-view" class="screen active">
+      <div class="card menu-card">
+        <div class="logo-container">
+          <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="create-player-name" placeholder="Ton pseudo" maxlength="15" />
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-create-room" class="img-action-btn" type="button" aria-label="Créer une partie">
+            <img src="img/creer-partie.webp" alt="Créer une partie" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERFACE 2 : REJOINDRE UNE PARTIE (pseudo + code de salle) -->
+    <section id="join-view" class="screen">
+      <div class="card menu-card">
+        <div class="logo-container">
+          <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="join-player-name" placeholder="Ton pseudo" maxlength="15" />
+          <input type="text" id="input-room-code" placeholder="Code (ex: K7P9)" maxlength="6" />
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-join-room" class="img-action-btn" type="button" aria-label="Rejoindre">
+            <img src="img/rejoindre-partie.webp" alt="Rejoindre" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALON D'ATTENTE (LOBBY) -->
+    <section id="lobby-view" class="screen">
+      <div class="card lobby-card">
+        <header class="lobby-header">
+          <div>
+            <span class="badge-phase">SALON D'ATTENTE</span>
+            <h2>Prêt à exploser ?</h2>
+          </div>
+
+          <div class="room-code-box">
+            <span class="label">Code de salle :</span>
+            <strong id="display-room-code">----</strong>
+            <button type="button" id="btn-copy-code" class="btn-icon" title="Copier le code">📋</button>
+          </div>
+        </header>
+
+        <div class="players-section">
+          <div class="section-title">
+            <span>Joueurs connectés</span>
+            <span id="player-count">0 / 4</span>
+          </div>
+          <ul id="players-list" class="players-list"></ul>
+        </div>
+
+        <footer class="lobby-footer">
+          <div class="right-actions">
+            <button type="button" id="btn-toggle-ready" class="btn btn-secondary">Prêt(e)</button>
+            <button type="button" id="btn-start-game" class="btn btn-primary" disabled>Lancer la partie</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Bouton retour -->
+    <div class="back-menu-container">
+      <button id="loading-back-menu" type="button" class="loading-img-btn" aria-label="Retour au menu">
+        <img id="back-menu-img" src="./img/retour-menu.webp" alt="Retour au menu" />
+      </button>
+    </div>
+
+    
   </body>
 </html>

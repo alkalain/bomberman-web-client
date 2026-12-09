@@ -414,4 +414,503 @@ h2 {
     background-image: url('../img/revenir.png'); /* Image du bouton "Retour au Menu" */
     width: 280px; /* Largeur du bouton */
     margin: -10px auto 0 auto; /* Centre le bouton sous la boîte des règles */
+/* Déclaration de la police locale Kiwi Soda */
+@font-face {
+  font-family: 'Kiwi Soda';
+  src: url('./font/KiwiSoda.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
+}
+
+/* Conteneur général prévu pour la zone de jeu */
+#game-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Zone de jeu (canvas / élément principal) centrée à 50% de largeur */
+#game {
+  width: 50%;
+}
+
+/* Variables globales de couleurs du thème (sombre, accents et textes) */
+:root {
+  --bg-dark: #12141d;
+  --primary: #ff9f1c;
+  --secondary: #3a86ff;
+  --danger: #e63946;
+  --success: #2ec4b6;
+  --text-main: #ffffff;
+  --text-muted: #ffffff;
+}
+
+/* Réinitialisation des marges/paddings, calcul de taille inclusif et police globale */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Kiwi Soda', cursive, sans-serif;
+}
+
+/* Fond d'écran avec voile sombre et centrage vertical/horizontal de l'interface */
+body {
+  background:
+    linear-gradient(rgba(18, 20, 29, 0.72), rgba(18, 20, 29, 0.72)),
+    url("../img/fond-ecran.webp") center / cover no-repeat fixed;
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+/* Phases / Écrans (créer, rejoindre, lobby) : masqués par défaut */
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 95vw;
+  padding: 20px;
+}
+
+/* Écran actif affiché en flex centré avec une légère animation d'apparition */
+.screen.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.25s ease-out;
+}
+
+/* Animation d'entrée douce pour les écrans */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Carte principale (cadre illustré commun aux vues) */
+.card {
+  width: 640px;
+  max-width: 92vw;
+  height: 460px;
+  padding: 1.4rem 2.2rem;
+  border-radius: 20px;
+  background: url("../img/fond-cadre.webp") center / 100% 100% no-repeat;
+  box-shadow: none;
+  border: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+/* Conteneur du logo au-dessus des formulaires */
+.logo-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 54px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+/* Image du logo avec rendu pixelisé et décalage vertical ajusté */
+.game-logo {
+  display: block;
+  max-width: 260px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: translateY(-70px);
+}
+
+/* Largeur maximale commune aux blocs centraux des écrans et du lobby */
+.form-group,
+.menu-actions,
+.players-section,
+.lobby-footer {
+  width: 100%;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Groupe de champs de saisie (pseudo, code de salle) */
+.form-group {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Style général des champs texte */
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-main);
+  font-size: 1rem;
+  text-align: center;
+}
+
+/* Couleur du texte indicatif (placeholder) */
+input::placeholder {
+  color: rgb(213, 205, 205);
+  opacity: 1;
+}
+
+/* Mise en avant du champ au focus */
+input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* Mise en forme spécifique du champ code de salle */
+#input-room-code {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+/* Zone des actions des écrans créer / rejoindre */
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+/* Boutons image menu (Créer / Rejoindre) : états normal, survol et clic */
+.img-action-btn,
+.img-action-btn:hover:not(:disabled),
+.img-action-btn:active:not(:disabled) {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+/* Image à l'intérieur des boutons action */
+.img-action-btn img {
+  display: block;
+  max-width: 210px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Léger zoom et éclaircissement au survol */
+.img-action-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+}
+
+/* Effet d'enfoncement au clic */
+.img-action-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Lobby : ajustement des marges intérieures de la carte dans le salon d'attente */
+#lobby-view .card {
+  padding: 3.2rem 2.6rem 1.8rem;
+}
+
+/* En-tête du lobby : titre à gauche et boîte du code de salle alignée à droite sur une ligne */
+.lobby-header {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 30px;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Titre principal du lobby maintenu sur une seule ligne */
+.lobby-header h2 {
+  font-size: 1.25rem;
+  white-space: nowrap;
+}
+
+/* Petit badge au-dessus du titre du lobby */
+.badge-phase {
+  margin: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+
+/* Encadré affichant le libellé, le code de salle et le bouton copier */
+.room-code-box {
+  background: url("../img/encadre.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  padding: 8px 24px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  flex-shrink: 0;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Libellé "Code de salle :" sur une seule ligne */
+.room-code-box .label {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Code de salle mis en valeur avec une police simple et très lisible */
+.room-code-box strong {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* Bouton icône (copier le code) */
+.btn-icon {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+/* Section contenant la liste des joueurs */
+.players-section {
+  margin: 6px auto;
+}
+
+/* Ligne de titre de la section joueurs + compteur (ex: 3 / 4) */
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+}
+
+/* Liste verticale des joueurs et emplacements vides */
+.players-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Carte d'un joueur encadrée avec encadre.webp */
+.player-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  background: url("../img/encadre.png") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  padding: 7px 42px;
+  border-radius: 8px;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+}
+
+/* Emplacement libre en attente d'un joueur */
+.player-item.empty {
+  color: var(--text-muted);
+  font-style: italic;
+  opacity: 0.85;
+}
+
+/* Regroupement avatar, nom et badge HÔTE sans débordement */
+.player-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.player-info > span:not(.avatar):not(.host-tag) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Pastille couleur/avatar du joueur */
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+
+/* Badge indiquant l'hôte de la partie */
+.host-tag {
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: #12141d;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+/* Badge de statut (Prêt / En attente) sans fond */
+.status-badge {
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+
+/* Style du statut "Prêt" */
+.status-ready {
+  background: transparent;
+  color: var(--success);
+}
+
+/* Style du statut "En attente..." */
+.status-waiting {
+  background: transparent;
+  color: var(--text-muted);
+}
+
+/* Boutons texte du lobby (Prêt(e), Lancer la partie, etc.) */
+.btn {
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  font-family: 'Kiwi Soda', cursive, sans-serif;
+  cursor: pointer;
+  transition: 0.2s;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-main);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Survol des boutons actifs */
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* État désactivé d'un bouton */
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Variante bouton principal (orange) */
+.btn-primary {
+  background: var(--primary);
+  color: #12141d;
+  border-color: var(--primary);
+}
+
+/* Variante bouton secondaire (bleu) */
+.btn-secondary {
+  background: rgba(58, 134, 255, 0.85);
+  color: white;
+  border-color: var(--secondary);
+}
+
+/* Variante bouton danger (rouge) */
+.btn-danger {
+  background: rgba(230, 57, 70, 0.2);
+  border: 1px solid var(--danger);
+  color: #ffccd5;
+}
+
+/* Pied du lobby contenant les boutons d'action */
+.lobby-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Groupe des boutons d'action du bas */
+.right-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Conteneur fixe en bas de l'écran pour le bouton retour */
+.back-menu-container {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+}
+
+/* Bouton image "Retour au menu" / "Retour" */
+.loading-img-btn {
+  margin-top: 1rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+/* Image à l'intérieur du bouton retour */
+.loading-img-btn img {
+  display: block;
+  max-width: 210px;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Effets de survol et de clic sur le bouton retour */
+.loading-img-btn:hover {
+  transform: scale(1.05);
+  filter: brightness(1.06);
+}
+
+.loading-img-btn:active {
+  transform: scale(0.97);
+}
+
+/* Classe utilitaire pour masquer le bouton retour si besoin */
+.loading-img-btn.is-hidden {
+  display: none;
+}
+
