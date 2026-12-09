@@ -5,8 +5,12 @@ import {
   SPAWN_COULEUR,
   GameMap
 } from "./model/map.js";
+
 import { Bomb } from "./model/entities/Bomb.js";
 import { chargerAssets } from "./view/assets.js";
+
+
+
 
 const canvas = document.getElementById("game");
 
@@ -206,3 +210,4 @@ function loop() {
   requestAnimationFrame(loop);
 }
 loop();
+

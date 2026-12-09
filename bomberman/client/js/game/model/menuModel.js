@@ -1,5 +1,5 @@
 // =========================================================================
-// 1. MODEL MENU SAKINA : Représente les DONNÉES et les RÈGLES du jeu (aucun accès au DOM)
+// MODEL MENU SAKINA : Représente les DONNÉES et les RÈGLES du jeu (aucun accès au DOM)
 // =========================================================================
 
 export class DemoArenaModel {
