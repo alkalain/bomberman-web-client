@@ -1,5 +1,5 @@
 // =========================================================================
-// 1. MODEL : Représente les DONNÉES et les RÈGLES du jeu (aucun accès au DOM)
+// 1. MODEL MENU SAKINA : Représente les DONNÉES et les RÈGLES du jeu (aucun accès au DOM)
 // =========================================================================
 
 class DemoArenaModel {
@@ -190,7 +190,7 @@ class DemoArenaModel {
 
 
 // =========================================================================
-// 2. VIEW : S'occupe uniquement de l'AFFICHAGE dans le HTML (DOM)
+// 2. VIEW MENU SAKINA : S'occupe uniquement de l'AFFICHAGE dans le HTML (DOM)
 // =========================================================================
 
 class MenuView {
@@ -312,7 +312,7 @@ class MenuView {
 
 
 // =========================================================================
-// 3. CONTROLLER : Fait le lien entre les ACTIONS utilisateur, le MODEL et la VIEW
+// 3. CONTROLLER MENU SAKINA : Fait le lien entre les ACTIONS utilisateur, le MODEL et la VIEW
 // =========================================================================
 
 class MenuController {
