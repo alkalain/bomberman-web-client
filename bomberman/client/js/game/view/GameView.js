@@ -3,6 +3,9 @@ import { BOMB_DUREE_EXPLOSION } from "../model/entities/Bomb.js";
 //import classe menu sakina
 import {DemoArenaModel} from "../model/menuModel.js"; 
 
+//import classe lobbyModel sakina 
+import { LobbyModel } from "../model/lobbyModel.js";
+
 const TAILLE_SELECTION = 96; // taille d'affichage dans l'écran de choix (à adapter)
 export class GameView{
 
@@ -247,7 +250,7 @@ export class GameView{
 
 export class MenuView {
   /**
-   * Récupère une seule fois les éléments HTML nécessaires à l'affichage.
+- Récupère une seule fois les éléments HTML nécessaires à l'affichage.
    */
   constructor() {
     // Écrans principaux et boutons de navigation des règles
@@ -270,18 +273,19 @@ export class MenuView {
   }
 
   /**
-   * Ajoute ou retire la classe CSS "hidden" sur un écran donné.
-   * @param {HTMLElement|null} screenEl - L'élément de l'écran à afficher/masquer
-   * @param {boolean} isVisible - `true` pour afficher, `false` pour masquer
+- Ajoute ou retire la classe CSS "hidden" sur un écran donné.
+- @param {HTMLElement|null} screenEl - L'élément de l'écran à afficher/masquer
+- @param {boolean} isVisible - `true` pour afficher, `false` pour masquer
    */
   setScreenVisibility(screenEl, isVisible) {
     if (!screenEl) return;
     // `toggle("hidden", !isVisible)` ajoute "hidden" si isVisible est false, et le retire si true
     screenEl.classList.toggle("hidden", !isVisible);
+    screenEl.classList.toggle("active", isVisible);
   }
 
   /**
-   * Affiche l'écran des règles et masque le menu principal.
+- Affiche l'écran des règles et masque le menu principal.
    */
   showRules() {
     this.setScreenVisibility(this.menuScreen, false);
@@ -291,7 +295,7 @@ export class MenuView {
     }
 }
   /**
-   * Masque l'écran des règles et réaffiche le menu principal.
+- Masque l'écran des règles et réaffiche le menu principal.
    */
   showMenu() {
     this.setScreenVisibility(this.rulesScreen, false);
@@ -299,16 +303,16 @@ export class MenuView {
   }
 
   /**
-   * Indique si l'écran des règles est actuellement visible à l'écran.
-   * @returns {boolean}
+- Indique si l'écran des règles est actuellement visible à l'écran.
+- @returns {boolean}
    */
   isRulesVisible() {
     return Boolean(this.rulesScreen && !this.rulesScreen.classList.contains("hidden"));
   }
 
   /**
-   * Affiche un message texte dans la zone de statut de la mini-arène.
-   * @param {string} message - Texte à afficher
+- Affiche un message texte dans la zone de statut de la mini-arène.
+- @param {string} message - Texte à afficher
    */
   updateStatus(message) {
     if (this.demoStatusEl) {
@@ -317,9 +321,9 @@ export class MenuView {
   }
 
   /**
-   * Construit et affiche toutes les cases de la mini-arène dans le DOM
-   * en lisant les données contenues dans `model`.
-   * @param {DemoArenaModel} model - Instance du modèle contenant l'état courant
+- Construit et affiche toutes les cases de la mini-arène dans le DOM
+- en lisant les données contenues dans `model`.
+- @param {DemoArenaModel} model - Instance du modèle contenant l'état courant
    */
   renderArena(model) {
     if (!this.demoGridEl) return;
@@ -359,5 +363,176 @@ export class MenuView {
         this.demoGridEl.appendChild(cell);
       }
     }
+  }
+}
+
+/**
+- VUE (View) : gère uniquement l'affichage, la lecture des champs HTML
+- et l'attachement des écouteurs d'événements sur les éléments du DOM.
+ */
+export class LobbyView {
+  constructor() {
+    // Conteneurs des différents écrans
+    this.createView = document.getElementById("create-view");
+    this.joinView = document.getElementById("join-view");
+    this.lobbyView = document.getElementById("lobby-view");
+
+    // Champs de saisie des formulaires créer / rejoindre
+    this.createNameInput = document.getElementById("create-player-name");
+    this.joinNameInput = document.getElementById("join-player-name");
+    this.roomCodeInput = document.getElementById("input-room-code");
+
+    // Éléments d'affichage du salon d'attente
+    this.displayRoomCode = document.getElementById("display-room-code");
+    this.playersListEl = document.getElementById("players-list");
+    this.playerCountEl = document.getElementById("player-count");
+
+    // Boutons d'action et image du bouton retour
+    this.btnCreateRoom = document.getElementById("btn-create-room");
+    this.btnJoinRoom = document.getElementById("btn-join-room");
+    this.btnCopyCode = document.getElementById("btn-copy-code");
+    this.btnToggleReady = document.getElementById("btn-toggle-ready");
+    this.btnStartGame = document.getElementById("btn-start-game");
+    this.btnBackMenuImg = document.getElementById("loading-back-menu");
+    this.backMenuImgEl = document.getElementById("back-menu-img");
+  }
+
+  /**
+- Affiche l'écran demandé ("create", "join" ou "lobby") en cachant les autres,
+- et adapte l'image du bouton retour selon si l'on est dans le lobby ou non.
+   */
+switchScreen(screenName) {
+    if (!this.createView || !this.joinView || !this.lobbyView) return;
+
+    const menuScreen = document.getElementById("menu-screen");
+    const backContainer = document.getElementById("back-menu-container");
+
+    // 1. On retire "active" de tous les écrans du lobby
+    this.createView.classList.remove("active");
+    this.joinView.classList.remove("active");
+    this.lobbyView.classList.remove("active");
+
+    // 2. Si on demande le retour au menu principal
+    if (screenName === "menu") {
+      menuScreen?.classList.remove("hidden");
+      menuScreen?.classList.add("active");
+      backContainer?.classList.add("hidden");
+      return;
+    }
+
+    // 3. Sinon, on cache le menu principal et on affiche le bouton retour
+    menuScreen?.classList.add("hidden");
+    menuScreen?.classList.remove("active");
+    backContainer?.classList.remove("hidden");
+
+    if (screenName === "create") this.createView.classList.add("active");
+    if (screenName === "join") this.joinView.classList.add("active");
+    if (screenName === "lobby") this.lobbyView.classList.add("active");
+
+    if (this.backMenuImgEl) {
+      if (screenName === "lobby") {
+        this.backMenuImgEl.src = "img/bouton-retour.webp";
+        this.backMenuImgEl.alt = "Retour";
+      } else {
+        this.backMenuImgEl.src = "./img/retour-menu.webp";
+        this.backMenuImgEl.alt = "Retour au menu";
+      }
+    }
+  }
+
+  /**
+- Retourne le pseudo saisi dans l'écran "Créer une partie" (sans espaces superflus).
+   */
+  getCreatePlayerName() {
+    return this.createNameInput?.value.trim() || "";
+  }
+
+  /**
+- Retourne le pseudo saisi dans l'écran "Rejoindre une partie" (sans espaces superflus).
+   */
+  getJoinPlayerName() {
+    return this.joinNameInput?.value.trim() || "";
+  }
+
+  /**
+- Retourne le code de salle saisi, nettoyé et converti en majuscules.
+   */
+  getRoomCodeInput() {
+    return this.roomCodeInput?.value.trim().toUpperCase() || "";
+  }
+
+  /**
+- Affiche un message d'alerte à l'utilisateur.
+   */
+  showAlert(message) {
+    alert(message);
+  }
+
+  /**
+- Met à jour l'icône du bouton copier pour indiquer que le code a bien été copié.
+   */
+  setCopyFeedback(isCopied) {
+    if (!this.btnCopyCode) return;
+    this.btnCopyCode.textContent = isCopied ? "✅" : "📋";
+  }
+
+  /**
+- Met à jour visuellement le salon d'attente : code de salle, compteur,
+- liste des joueurs (et emplacements vides), ainsi que les boutons Prêt / Lancer.
+   */
+  renderLobby(state, canStart) {
+    if (!this.displayRoomCode || !this.playerCountEl || !this.playersListEl) return;
+
+    this.displayRoomCode.textContent = state.roomCode;
+    this.playerCountEl.textContent = `${state.players.length} / ${state.maxPlayers}`;
+    this.playersListEl.innerHTML = "";
+
+    // Rendu de chaque joueur connecté
+    state.players.forEach((player) => {
+      const li = document.createElement("li");
+      li.className = "player-item";
+      li.innerHTML = `
+        <div class="player-info">
+          <span class="avatar" style="background-color: ${player.color};"></span>
+          <span>${player.name} ${player.id === state.currentPlayerId ? "(Toi)" : ""}</span>
+          ${player.isHost ? '<span class="host-tag">HÔTE</span>' : ""}
+        </div>
+        <span class="status-badge ${player.isReady ? "status-ready" : "status-waiting"}">
+          ${player.isReady ? "Prêt" : "En attente..."}
+        </span>
+      `;
+      this.playersListEl.appendChild(li);
+    });
+
+    // Complète avec des lignes "En attente d'un joueur..." jusqu'à maxPlayers
+    const emptySlots = state.maxPlayers - state.players.length;
+    for (let i = 0; i < emptySlots; i++) {
+      const li = document.createElement("li");
+      li.className = "player-item empty";
+      li.textContent = "En attente d'un joueur...";
+      this.playersListEl.appendChild(li);
+    }
+
+    // Mise à jour des boutons selon le statut du joueur local et son rôle d'hôte
+    const me = state.players.find((p) => p.id === state.currentPlayerId);
+    if (me && this.btnToggleReady && this.btnStartGame) {
+      this.btnToggleReady.textContent = me.isReady ? "Annuler Prêt" : "Prêt(e)";
+      this.btnToggleReady.className = me.isReady ? "btn btn-secondary" : "btn btn-primary";
+
+      this.btnStartGame.style.display = me.isHost ? "inline-block" : "none";
+      this.btnStartGame.disabled = !canStart;
+    }
+  }
+
+  /**
+- Relie les événements DOM (clics sur les boutons) aux fonctions fournies par le Controller.
+   */
+  bindEvents(handlers) {
+    this.btnCreateRoom?.addEventListener("click", handlers.onCreateRoom);
+    this.btnJoinRoom?.addEventListener("click", handlers.onJoinRoom);
+    this.btnCopyCode?.addEventListener("click", handlers.onCopyCode);
+    this.btnToggleReady?.addEventListener("click", handlers.onToggleReady);
+    this.btnStartGame?.addEventListener("click", handlers.onStartGame);
+    this.btnBackMenuImg?.addEventListener("click", handlers.onBackMenu);
   }
 }

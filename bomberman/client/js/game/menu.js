@@ -112,6 +112,17 @@ export class MenuController {
     if (this.view.btnBackFromRules) {
       this.view.btnBackFromRules.addEventListener("click", () => this.view.showMenu());
     }
+
+    // Boutons vers Créer / Rejoindre une partie
+    const btnMulti = document.getElementById("btn-multi");
+    const btnJoin = document.getElementById("btn-join");
+
+    if (btnMulti) {
+      btnMulti.addEventListener("click", () => window.openLobbyScreen?.("create"));
+    }
+    if (btnJoin) {
+      btnJoin.addEventListener("click", () => window.openLobbyScreen?.("join"));
+    }
   }
 
   /**

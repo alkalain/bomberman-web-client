@@ -41,10 +41,6 @@ body {
     left: 0; /* Colle l'écran à gauche */
     padding: 20px; /* Ajoute une marge intérieure de sécurité */
     box-sizing: border-box; /* Inclut padding et bordures dans width/height */
-    background-image: url('../img/fondmenu.webp'); /* Image de fond du menu/écrans */
-    background-repeat: no-repeat; /* Empêche la répétition de l'image de fond */
-    background-position: center; /* Centre l'image de fond */
-    background-size: cover; /* Redimensionne l'image pour couvrir tout l'écran sans déformation */
 }
 
 .logo {

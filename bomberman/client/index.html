@@ -9,16 +9,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
     <script src="js/game/menu.js" type="module"></script> <!-- js pour gerer l'affichage des menus (sakina) -->
-    <script src="js/lobby.js"></script>
+    <script src="js/lobby.js" type="module"></script>
   </head>
 
   <body>
-    <h1>BoomBastic Frogz</h1>
-    <p id="connection-status">Connecting...</p>
-    <p>Use the arrow keys to move and spacebar to place bombs.</p>
-
     <!-- ÉCRAN DU MENU PRINCIPAL -->
-    <div id="menu-screen" class="screen">
+    <div id="menu-screen" class="screen active">
       <img src="img/logoBF.png" alt="logo" class="logo" /> <!-- logo du jeu -->
 
       <div class="lilypad-nav">
@@ -30,6 +26,9 @@
 
     <!-- ÉCRAN DU JEU -->
     <div id="game-screen" class="screen hidden">
+      <h1>BoomBastic Frogz</h1>
+      <p id="connection-status">Connecting...</p>
+      <p>Use the arrow keys to move and spacebar to place bombs.</p>
       <div id="game-container">
         <canvas id="game" width="792" height="500" style="border:1px solid black"></canvas>
       </div>
@@ -112,7 +111,7 @@
 
     
     <!-- INTERFACE 1 : CRÉER UNE PARTIE (pseudo uniquement) -->
-    <section id="create-view" class="screen active">
+    <section id="create-view" class="screen">
       <div class="card menu-card">
         <div class="logo-container">
           <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
@@ -184,7 +183,7 @@
     </section>
 
     <!-- Bouton retour -->
-    <div class="back-menu-container">
+    <div id="back-menu-container" class="back-menu-container hidden">
       <button id="loading-back-menu" type="button" class="loading-img-btn" aria-label="Retour au menu">
         <img id="back-menu-img" src="./img/retour-menu.webp" alt="Retour au menu" />
       </button>
