@@ -393,7 +393,7 @@ export class LobbyView {
     this.btnCopyCode = document.getElementById("btn-copy-code");
     this.btnToggleReady = document.getElementById("btn-toggle-ready");
     this.btnStartGame = document.getElementById("btn-start-game");
-    this.btnBackMenuImg = document.getElementById("loading-back-menu");
+    this.btnBackMenuImg = document.getElementById("lobby-back-menu"); 
     this.backMenuImgEl = document.getElementById("back-menu-img");
   }
 
