@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
 
     <script src="js/game/controller/menu.js" type="module"></script> <!-- js pour gerer l'affichage des menus (sakina) -->
    
@@ -180,8 +181,12 @@
 
         <footer class="lobby-footer">
           <div class="right-actions">
-            <button type="button" id="btn-toggle-ready" class="btn btn-secondary">Prêt(e)</button>
-            <button type="button" id="btn-start-game" class="btn btn-primary" disabled>Lancer la partie</button>
+            <button type="button" id="btn-toggle-ready" class="img-action-btn" aria-label="Prêt(e)">
+              <img id="btn-toggle-ready-img" src="img/bouton-pret.webp" alt="Prêt(e)" />
+            </button>
+            <button type="button" id="btn-start-game" class="img-action-btn" aria-label="Lancer la partie" disabled>
+              <img id="btn-start-game-img" src="img/bouton-lancer-partie.webp" alt="Lancer la partie" />
+            </button>
           </div>
         </footer>
       </div>

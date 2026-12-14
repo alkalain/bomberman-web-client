@@ -453,7 +453,6 @@ h2 {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: 'Kiwi Soda', cursive, sans-serif;
 }
 
 /* Fond d'écran avec voile sombre et centrage vertical/horizontal de l'interface */
@@ -559,15 +558,27 @@ input {
   border: 1px solid rgba(255, 255, 255, 0.35);
   background: rgba(0, 0, 0, 0.25);
   color: var(--text-main);
-  font-size: 1rem;
   text-align: center;
+
+  font-family: "Silkscreen", Arial, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
 }
 
 /* Couleur du texte indicatif (placeholder) */
 input::placeholder {
   color: rgb(213, 205, 205);
   opacity: 1;
+  
+  font-family: "Silkscreen", Arial, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+
 }
+
+
+  
+  
 
 /* Mise en avant du champ au focus */
 input:focus {
@@ -649,6 +660,7 @@ input:focus {
 .lobby-header h2 {
   font-size: 1.25rem;
   white-space: nowrap;
+  font-family: 'Kiwi Soda', sans-serif;
 }
 
 /* Petit badge au-dessus du titre du lobby */
@@ -658,6 +670,7 @@ input:focus {
   font-weight: 700;
   color: var(--primary);
   letter-spacing: 1px;
+  font-family: 'Kiwi Soda', sans-serif;
 }
 
 /* Encadré affichant le libellé, le code de salle et le bouton copier */
@@ -672,6 +685,7 @@ input:focus {
   border: none;
   flex-shrink: 0;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
+  font-family: "Silkscreen", Arial, sans-serif;
 }
 
 /* Libellé "Code de salle :" sur une seule ligne */
@@ -709,6 +723,7 @@ input:focus {
   color: var(--text-muted);
   font-size: 0.9rem;
   margin-bottom: 10px;
+  font-family: "Silkscreen", Arial, sans-serif;
 }
 
 /* Liste verticale des joueurs et emplacements vides */
@@ -731,6 +746,7 @@ input:focus {
   image-rendering: pixelated;
   padding: 7px 42px;
   border-radius: 8px;
+  font-family: "Silkscreen", Arial, sans-serif;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75);
 }
 
@@ -753,6 +769,9 @@ input:focus {
 
 .player-info > span:not(.avatar):not(.host-tag) {
   min-width: 0;
+  font-family: "Silkscreen", Arial, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1116,4 +1135,74 @@ body {
   100% {
     transform: translateX(215%); /* Sortie vers la droite en fin de boucle */
   }
+}
+
+/*boutons sakina*/
+#btn-toggle-ready.img-action-btn,
+#btn-start-game.img-action-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#btn-toggle-ready.img-action-btn img,
+#btn-start-game.img-action-btn img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#btn-toggle-ready.img-action-btn:disabled,
+#btn-start-game.img-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Alignement boutons */
+/* Alignement horizontal des boutons du lobby */
+#lobby-view .lobby-footer .right-actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+}
+
+#btn-toggle-ready.img-action-btn,
+#btn-start-game.img-action-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  height: 48px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+#btn-toggle-ready.img-action-btn img,
+#btn-start-game.img-action-btn img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Compensation du cadrage interne de l'image "Lancer une partie" */
+#btn-start-game.img-action-btn img {
+  transform: translateY(-4px);
+}
+
+#btn-toggle-ready.img-action-btn:disabled,
+#btn-start-game.img-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

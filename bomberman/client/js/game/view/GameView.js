@@ -520,10 +520,14 @@ export class LobbyView {
     // Mise à jour des boutons selon le statut du joueur local et son rôle d'hôte
     const me = state.players.find((p) => p.id === state.currentPlayerId);
     if (me && this.btnToggleReady && this.btnStartGame) {
-      this.btnToggleReady.textContent = me.isReady ? "Annuler Prêt" : "Prêt(e)";
-      this.btnToggleReady.className = me.isReady ? "btn btn-secondary" : "btn btn-primary";
+      const readyImg = document.getElementById("btn-toggle-ready-img");
+      if (readyImg) {
+        readyImg.src = me.isReady ? "img/bouton-annuler-pret.webp" : "img/bouton-pret.webp";
+        readyImg.alt = me.isReady ? "Annuler Prêt" : "Prêt(e)";
+      }
+      this.btnToggleReady.setAttribute("aria-label", me.isReady ? "Annuler Prêt" : "Prêt(e)");
 
-      this.btnStartGame.style.display = me.isHost ? "inline-block" : "none";
+      this.btnStartGame.style.display = me.isHost ? "inline-flex" : "none";
       this.btnStartGame.disabled = !canStart;
     }
   }
