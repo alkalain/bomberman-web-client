@@ -1,18 +1,20 @@
-
 import { LobbyView } from "../view/GameView.js";
 import { LobbyModel } from "../model/lobbyModel.js";
+import LoadingScreen from "./loading.js";
+
 /**
- * CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
- * et la Vue (affichage/interactions utilisateur).
+- CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
+- et la Vue (affichage/interactions utilisateur).
  */
 export class LobbyController {
   constructor(model, view) {
     this.model = model;
     this.view = view;
+    this.loadingToken = 0;
   }
 
   /**
-   * Initialise les écouteurs d'événements de la vue au démarrage.
+- Initialise les écouteurs d'événements de la vue au démarrage.
    */
   init() {
     this.view.bindEvents({
@@ -26,7 +28,15 @@ export class LobbyController {
   }
 
   /**
-   * Ouvre l'écran de création ("create") ou de jointure ("join") et mémorise l'origine.
+- Annule tout chargement en cours et renvoie vers le menu principal.
+   */
+  cancelLoadingToMenu() {
+    this.loadingToken += 1;
+    this.view.switchScreen("menu");
+  }
+
+  /**
+- Ouvre l'écran de création ("create") ou de jointure ("join") et mémorise l'origine.
    */
   openScreen(screenName) {
     if (screenName !== "create" && screenName !== "join") return;
@@ -35,7 +45,7 @@ export class LobbyController {
   }
 
   /**
-   * Initialise le modèle, affiche le salon d'attente puis bascule sur la vue "lobby".
+- Initialise le modèle, affiche le salon d'attente puis bascule sur la vue "lobby".
    */
   enterLobby(code, isHost, playerName, originScreen) {
     this.model.initLobby(code, isHost, playerName, originScreen);
@@ -44,7 +54,7 @@ export class LobbyController {
   }
 
   /**
-   * Gère la création d'une salle après validation du pseudo.
+- Gère la création d'une salle après validation du pseudo avec écran de chargement.
    */
   handleCreateRoom() {
     const enteredName = this.view.getCreatePlayerName();
@@ -53,11 +63,26 @@ export class LobbyController {
       return;
     }
 
-    this.enterLobby(this.model.generateRoomCode(), true, enteredName, "create");
+    const currentToken = ++this.loadingToken;
+    const roomCode = this.model.generateRoomCode();
+
+    LoadingScreen.show(
+      "CHARGEMENT...",
+      "CRÉATION DU LOBBY EN COURS...",
+      () => this.cancelLoadingToMenu()
+    );
+
+    // Si tu passes par un WebSocket, appelle enterLobby + LoadingScreen.hide()
+    // dans le callback de confirmation serveur plutôt que dans un setTimeout.
+    setTimeout(() => {
+      if (currentToken !== this.loadingToken) return;
+      this.enterLobby(roomCode, true, enteredName, "create");
+      LoadingScreen.hide();
+    }, 300);
   }
 
   /**
-   * Gère l'entrée dans une salle existante après validation du pseudo et du code.
+- Gère l'entrée dans une salle existante après validation du pseudo et du code avec écran de chargement.
    */
   handleJoinRoom() {
     const enteredName = this.view.getJoinPlayerName();
@@ -72,11 +97,25 @@ export class LobbyController {
       return;
     }
 
-    this.enterLobby(enteredCode, false, enteredName, "join");
+    const currentToken = ++this.loadingToken;
+
+    LoadingScreen.show(
+      "CHARGEMENT...",
+      "CONNEXION AU LOBBY EN COURS...",
+      () => this.cancelLoadingToMenu()
+    );
+
+    // Si tu passes par un WebSocket, appelle enterLobby + LoadingScreen.hide()
+    // dans le callback de confirmation serveur plutôt que dans un setTimeout.
+    setTimeout(() => {
+      if (currentToken !== this.loadingToken) return;
+      this.enterLobby(enteredCode, false, enteredName, "join");
+      LoadingScreen.hide();
+    }, 300);
   }
 
   /**
-   * Copie le code de salle dans le presse-papiers et affiche un retour visuel temporaire.
+- Copie le code de salle dans le presse-papiers et affiche un retour visuel temporaire.
    */
   handleCopyCode() {
     if (!this.model.state.roomCode) return;
@@ -86,7 +125,7 @@ export class LobbyController {
   }
 
   /**
-   * Bascule l'état "Prêt" du joueur local et re-rend le salon d'attente.
+- Bascule l'état "Prêt" du joueur local et re-rend le salon d'attente.
    */
   handleToggleReady() {
     const me = this.model.toggleCurrentPlayerReady();
@@ -96,14 +135,18 @@ export class LobbyController {
   }
 
   /**
-   * Déclenche le lancement de la partie (actuellement une alerte de confirmation).
+- Déclenche le lancement de la partie et affiche l'écran de chargement.
    */
   handleStartGame() {
-    this.view.showAlert(`Lancement de la partie dans la salle ${this.model.state.roomCode} !`);
+    LoadingScreen.show(
+      "CHARGEMENT...",
+      "CONNEXION À LA ROOM EN COURS...",
+      () => this.view.switchScreen("menu")
+    );
   }
 
   /**
-   * Retourne vers l'écran d'origine ("create" ou "join") depuis lequel le lobby a été ouvert.
+- Retourne vers l'écran d'origine ("create" ou "join") depuis lequel le lobby a été ouvert.
    */
   handleBackMenu() {
     const isInLobby = this.view.lobbyView?.classList.contains("active");

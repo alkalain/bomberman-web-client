@@ -1,3 +1,13 @@
+/* Déclaration de la police locale Kiwi Soda */
+@font-face {
+  font-family: 'Kiwi Soda';
+  src: url('./font/KiwiSoda.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 /* Variables CSS globales pour centraliser les couleurs et la police du thème marécage */
 :root {
     --water-bg: #112a22; /* Couleur foncée du fond d'eau en dégradé extérieur */
@@ -410,15 +420,8 @@ h2 {
     background-image: url('../img/revenir.png'); /* Image du bouton "Retour au Menu" */
     width: 280px; /* Largeur du bouton */
     margin: -10px auto 0 auto; /* Centre le bouton sous la boîte des règles */
-/* Déclaration de la police locale Kiwi Soda */
-@font-face {
-  font-family: 'Kiwi Soda';
-  src: url('./font/KiwiSoda.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
 }
-}
+
 
 /* Conteneur général prévu pour la zone de jeu */
 #game-container {
@@ -999,13 +1002,7 @@ body {
   transform: translateY(-10px); /* Remonte légèrement le logo de 10px */
 }
 
-/* Déclaration de la police personnalisée pixel/arcade 'Kiwi Soda' */
-@font-face {
-    font-family: 'Kiwi Soda'; /* Nom de la police utilisable dans font-family */
-    src: url('../fonts/KiwiSoda.ttf') format('truetype'); /* Chemin et format du fichier de police */
-    font-weight: normal; /* Graisse normale par défaut */
-    font-style: normal; /* Style normal (non italique) */
-}
+
 
 /* Styles typographiques communs au titre et au texte de détail */
 .loading-title,

@@ -6,6 +6,10 @@ import {DemoArenaModel} from "../model/menuModel.js";
 //import classe lobbyModel sakina 
 import { LobbyModel } from "../model/lobbyModel.js";
 
+//import class loadingscreenmodel sakina
+import { LoadingScreenModel } from "../model/loadingModel.js";
+
+
 const TAILLE_SELECTION = 96; // taille d'affichage dans l'écran de choix (à adapter)
 export class GameView{
 
@@ -397,11 +401,11 @@ export class LobbyView {
     this.backMenuImgEl = document.getElementById("back-menu-img");
   }
 
-  /**
+/**
 - Affiche l'écran demandé ("create", "join" ou "lobby") en cachant les autres,
 - et adapte l'image du bouton retour selon si l'on est dans le lobby ou non.
    */
-switchScreen(screenName) {
+  switchScreen(screenName) {
     if (!this.createView || !this.joinView || !this.lobbyView) return;
 
     const menuScreen = document.getElementById("menu-screen");
@@ -534,5 +538,91 @@ switchScreen(screenName) {
     this.btnToggleReady?.addEventListener("click", handlers.onToggleReady);
     this.btnStartGame?.addEventListener("click", handlers.onStartGame);
     this.btnBackMenuImg?.addEventListener("click", handlers.onBackMenu);
+  }
+}
+
+
+
+
+// =========================================================================
+// 2. VIEW : S'occupe uniquement de l'AFFICHAGE dans le HTML (DOM)
+// =========================================================================
+
+// Classe responsable de la lecture et de la mise à jour des éléments HTML
+// associés à l'overlay de chargement et au retour vers l'écran du menu.
+export class LoadingScreenView {
+  /**
+- Récupère et met en cache les références vers les éléments du DOM.
+   */
+  constructor() {
+    // Conteneur principal de l'écran de chargement (overlay)
+    this.overlay = document.getElementById("loading-overlay");
+
+    // Élément affichant le titre principal du chargement
+    this.titleEl = document.getElementById("loading-title");
+
+    // Élément affichant le message de détail ou d'état technique
+    this.detailEl = document.getElementById("loading-detail");
+
+    // Bouton permettant d'annuler / revenir au menu principal
+    this.backBtn = document.getElementById("loading-back-menu");
+
+    // Élément représentant l'écran du menu principal
+    this.menuScreen = document.getElementById("menu-screen");
+  }
+
+  /**
+- Affiche l'overlay avec le titre, le détail et l'état du bouton retour/annulation.
+- @param {string} title - Texte principal à afficher
+- @param {string} detail - Texte secondaire à afficher
+- @param {boolean} hasCancel - Indique si une action d'annulation est disponible
+   */
+  renderShow(title, detail, hasCancel) {
+    // Si l'overlay n'existe pas dans la page, on ne fait rien
+    if (!this.overlay) return;
+
+    // Met à jour le titre si l'élément correspondant est présent
+    if (this.titleEl) {
+      this.titleEl.textContent = title;
+    }
+
+    // Met à jour le détail et masque l'élément s'il est vide
+    if (this.detailEl) {
+      this.detailEl.textContent = detail;
+      this.detailEl.style.display = detail ? "block" : "none";
+    }
+
+    // Affiche ou masque le bouton retour selon la présence d'une fonction d'annulation
+    if (this.backBtn) {
+      this.backBtn.classList.toggle("is-hidden", !hasCancel);
+    }
+
+    // Rend l'overlay visible en retirant la classe utilitaire `is-hidden`
+    this.overlay.classList.remove("is-hidden");
+  }
+
+  /**
+- Masque l'overlay de chargement.
+   */
+  renderHide() {
+    // Sécurité si `#loading-overlay` est absent du DOM
+    if (!this.overlay) return;
+
+    // Cache l'overlay en ajoutant la classe `is-hidden`
+    this.overlay.classList.add("is-hidden");
+  }
+
+  /**
+- Masque tous les écrans `.screen` et affiche `#menu-screen`.
+   */
+showMenuScreen() {
+    if (!this.menuScreen) return;
+
+    document.querySelectorAll(".screen").forEach((el) => {
+      el.classList.remove("active");
+    });
+
+    this.menuScreen.classList.remove("hidden");
+    this.menuScreen.classList.add("active");
   }
 }
