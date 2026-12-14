@@ -1,6 +1,6 @@
 //Import classes menu sakina
-import {DemoArenaModel} from "./model/menuModel.js"
-import {MenuView} from "./view/GameView.js";
+import {DemoArenaModel} from "../model/menuModel.js"
+import {MenuView} from "../view/GameView.js";
 
 // =========================================================================
 // 3. CONTROLLER MENU SAKINA : Fait le lien entre les ACTIONS utilisateur, le MODEL et la VIEW

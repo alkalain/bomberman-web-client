@@ -1,6 +1,6 @@
 
-import { LobbyView } from "./game/view/GameView.js";
-import { LobbyModel } from "./game/model/lobbyModel.js";
+import { LobbyView } from "../view/GameView.js";
+import { LobbyModel } from "../model/lobbyModel.js";
 /**
  * CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
  * et la Vue (affichage/interactions utilisateur).
