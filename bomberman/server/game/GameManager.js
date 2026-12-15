@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { Room } from "./model/Room.js";
 import { Player } from "./model/Player.js";
 
