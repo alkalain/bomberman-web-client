@@ -14,9 +14,10 @@ const RESULT_DISPLAY_MS = 5_000;
 ];*/
 
 export class Room {
-    constructor(id, broadcast = () => {}, onClose = () => {}){
+    constructor(id, broadcast = () => {}, onClose = () => {},roomCode = null,){
         // room related data
         this.id = id;
+        this.roomCode = roomCode;
         this.roomState = "lobby";
         this.time;
 
@@ -101,12 +102,13 @@ export class Room {
     getLobbySnapshot() {
         return {
             roomId: this.id,
+            roomCode: this.roomCode,
             hostId: this.hostId,
             players: Array.from(this.players.values()).map((player) => ({
-            id: player.id,
-            color: player.color,
-            spawn: player.spawn,
-            connectionStatus: player.connectionStatus,
+                id: player.id,
+                color: player.color,
+                spawn: player.spawn,
+                connectionStatus: player.connectionStatus,
             })),
         };
     }
