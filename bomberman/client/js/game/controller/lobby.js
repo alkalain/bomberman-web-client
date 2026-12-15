@@ -233,7 +233,7 @@ export class LobbyController {
     }
 
     this.model.state = {
-      roomCode: lobbySnapshot.roomId,
+      roomCode: lobbySnapshot.roomCode ?? lobbySnapshot.roomId,
       currentPlayerId: localPlayerId,
       maxPlayers: 4,
       originScreen: this.model.state.originScreen,
