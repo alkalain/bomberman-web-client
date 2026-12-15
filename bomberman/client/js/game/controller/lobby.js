@@ -1,6 +1,18 @@
 import { LobbyView } from "../view/GameView.js";
 import { LobbyModel } from "../model/lobbyModel.js";
 import LoadingScreen from "./loading.js";
+import {
+  gameSocket,
+  roomSession,
+  saveRoomSession,
+} from "../model/roomSession.js";
+
+const SERVER_COLORS = {
+  bleu: "#3a86ff",
+  rose: "#ff70a6",
+  rouge: "#e63946",
+  jaune: "#ffd166",
+};
 
 /**
 - CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
@@ -11,6 +23,11 @@ export class LobbyController {
     this.model = model;
     this.view = view;
     this.loadingToken = 0;
+    this.localPlayerName = "";
+    this.socket = gameSocket;
+    this.socket.addEventListener("message", (event) =>
+      this.handleSocketMessage(event),
+    );
   }
 
   /**
@@ -58,60 +75,54 @@ export class LobbyController {
    */
   handleCreateRoom() {
     const enteredName = this.view.getCreatePlayerName();
+
     if (!enteredName) {
       this.view.showAlert("Entrez un pseudo !");
       return;
     }
 
-    const currentToken = ++this.loadingToken;
-    const roomCode = this.model.generateRoomCode();
+    this.localPlayerName = enteredName;
 
     LoadingScreen.show(
       "CHARGEMENT...",
       "CRÉATION DU LOBBY EN COURS...",
-      () => this.cancelLoadingToMenu()
+      () => this.cancelLoadingToMenu(),
     );
 
-    // Si tu passes par un WebSocket, appelle enterLobby + LoadingScreen.hide()
-    // dans le callback de confirmation serveur plutôt que dans un setTimeout.
-    setTimeout(() => {
-      if (currentToken !== this.loadingToken) return;
-      this.enterLobby(roomCode, true, enteredName, "create");
-      LoadingScreen.hide();
-    }, 300);
-  }
+    // envoie de la requête de création de salle
+    this.send({ type: "createRoom" });
+    }
 
   /**
 - Gère l'entrée dans une salle existante après validation du pseudo et du code avec écran de chargement.
    */
   handleJoinRoom() {
     const enteredName = this.view.getJoinPlayerName();
+
     if (!enteredName) {
       this.view.showAlert("Entrez un pseudo !");
       return;
     }
 
-    const enteredCode = this.view.getRoomCodeInput();
+    const enteredCode = this.view.roomCodeInput?.value.trim();// gerer le cas où roomCodeInput est null ou undefined
+
     if (!enteredCode) {
       this.view.showAlert("Entre un code de salle.");
       return;
     }
 
-    const currentToken = ++this.loadingToken;
+    this.localPlayerName = enteredName; // enregistre le pseudo
 
     LoadingScreen.show(
       "CHARGEMENT...",
       "CONNEXION AU LOBBY EN COURS...",
-      () => this.cancelLoadingToMenu()
+      () => this.cancelLoadingToMenu(),
     );
 
-    // Si tu passes par un WebSocket, appelle enterLobby + LoadingScreen.hide()
-    // dans le callback de confirmation serveur plutôt que dans un setTimeout.
-    setTimeout(() => {
-      if (currentToken !== this.loadingToken) return;
-      this.enterLobby(enteredCode, false, enteredName, "join");
-      LoadingScreen.hide();
-    }, 300);
+    this.send({// envoie de la requête de jointure de salle
+      type: "joinRoom",
+      roomId: enteredCode,
+    });
   }
 
   /**
@@ -158,6 +169,90 @@ export class LobbyController {
       // Revient au menu principal
       this.view.switchScreen("menu");
     }
+  }
+/**
+ * Envoie un message au serveur via le WebSocket.
+ * @param {*} message
+ * @returns
+ */
+  send(message) {
+    if (this.socket.readyState !== WebSocket.OPEN) {
+      LoadingScreen.hide();
+      this.view.showAlert("Le serveur n'est pas connecté.");
+      return false;
+    }
+
+    this.socket.send(JSON.stringify(message));
+    return true;
+  }
+
+  /**
+   * Traite les messages reçus du serveur via
+   * le WebSocket et met à jour le modèle et
+   * la vue en conséquence.
+   * @param {*} event
+   * @returns
+   */
+  handleSocketMessage(event) {
+    let message;
+
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+
+    if (message.type === "roomCreated" || message.type === "roomJoined") {
+      saveRoomSession(message);
+      this.applyServerLobby(message.lobby, message.playerId);
+      this.view.switchScreen("lobby");
+      LoadingScreen.hide();
+      return;
+    }
+
+    if (message.type === "lobbyUpdate") {
+      this.applyServerLobby(message.players, roomSession.playerId);
+      return;
+    }
+
+    if (message.type === "error") {
+      LoadingScreen.hide();
+      this.view.showAlert(message.error ?? "Erreur serveur.");
+    }
+  }
+
+  /**
+   * Applique les données du serveur pour mettre à
+   * jour le modèle et la vue du lobby.
+   * @param {*} lobbySnapshot
+   * @param {*} localPlayerId
+   */
+  applyServerLobby(lobbySnapshot, localPlayerId) {
+    if (!lobbySnapshot || !Array.isArray(lobbySnapshot.players)) {
+      throw new TypeError("Invalid server lobby snapshot");
+    }
+
+    this.model.state = {
+      roomCode: lobbySnapshot.roomId,
+      currentPlayerId: localPlayerId,
+      maxPlayers: 4,
+      originScreen: this.model.state.originScreen,
+      players: lobbySnapshot.players.map((player) => ({
+        id: player.id,
+        name:
+          player.id === localPlayerId
+            ? this.localPlayerName
+            : player.color,
+        color: SERVER_COLORS[player.color] ?? "#ffffff",
+        isReady: player.connectionStatus === "connected",
+        isHost: player.id === lobbySnapshot.hostId,
+      })),
+    };
+
+    this.view.renderLobby(
+      this.model.state,
+      this.model.canStartGame(),
+    );
   }
 }
 
