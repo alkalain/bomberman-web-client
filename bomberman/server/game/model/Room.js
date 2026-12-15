@@ -1,6 +1,7 @@
 import { Game } from "../Game.js";
 import { randomUUID } from "node:crypto";
 import { Player } from "./Player.js"
+import { saveCompletedMatch } from "../../db/dbManager.js";
 const RECONNECT_TIMEOUT_MS = 60_000;
 const RESULT_DISPLAY_MS = 5_000;
 
@@ -336,15 +337,7 @@ export class Room {
         };
     }
 
-    finishCleanUp(result){
-        /*
-        stop simulation timers when the match ends.
-        Broadcast the result,
-        then remove the finished room after a chosen result-display delay.
-        Clear all timers on close
-        so rooms cannot leak timers or remain indefinitely.
-        */
-
+    async finishCleanUp(result) {
         if (this.roomState === "finished" || this.roomState === "closed") {
             return false;
         }
@@ -355,12 +348,35 @@ export class Room {
         this.roomState = "finished";
         this.clearTimers();
 
+        // 1. On prévient immédiatement les joueurs que la partie est finie
         this.broadcast(this.id, {
             type: "matchFinished",
             result,
         });
 
+        // 2. On programme la fermeture de la room
         this.cleanupTimer = setTimeout(() => this.close(), RESULT_DISPLAY_MS);
+
+        // 3. On sauvegarde la partie dans MongoDB Atlas en arrière-plan
+        try {
+            await saveCompletedMatch({
+                roomId: this.id,
+                result,
+                elapsedMs: this.currentGame.elapsedMs,
+                tick: this.currentGame.tick,
+                participants: [...this.currentGame.players.values()].map((p) => ({
+                    socketPlayerId: p.id,
+                    username: p.username ?? p.id,
+                    color: p.color,
+                    alive: p.alive,
+                    survivalMs: this.currentGame.elapsedMs,
+                    kills: p.kills ?? 0,
+                })),
+            });
+        } catch (err) {
+            console.error(`Erreur sauvegarde BDD pour la room ${this.id} :`, err);
+        }
+
         return true;
     }
 
