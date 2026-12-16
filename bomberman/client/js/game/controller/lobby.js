@@ -1,6 +1,10 @@
-import { LobbyView } from "../view/GameView.js";
 import { LobbyModel } from "../model/lobbyModel.js";
 import LoadingScreen from "./loading.js";
+
+import { GameView, LobbyView } from "../view/GameView.js";
+import { GameMap } from "../model/map.js";
+import { chargerAssets } from "../view/assets.js";
+
 import {
   gameSocket,
   roomSession,
@@ -14,12 +18,50 @@ const SERVER_COLORS = {
   jaune: "#ffd166",
 };
 
+const GAME_KEYS = {
+  ArrowUp: "up",
+  ArrowDown: "down",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+};
+
 /**
 - CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
 - et la Vue (affichage/interactions utilisateur).
  */
 export class LobbyController {
   constructor(model, view) {
+
+    const canvas = document.getElementById("game");
+    if (!(canvas instanceof HTMLCanvasElement)) {
+      throw new Error("Game canvas is missing");
+    }
+
+    const { sprites, bombSprites, map: mapAssets } = chargerAssets();
+
+    this.canvas = canvas;
+    this.gameView = new GameView(canvas);
+    this.sprites = sprites;
+    this.bombSprites = bombSprites;
+    this.mapAssets = mapAssets;
+    this.serverGameMap = null;
+    this.serverSnapshot = null;
+    this.serverGameActive = false;
+    this.playerInput = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+    };
+
+    window.addEventListener("keydown", (event) =>
+      this.handleGameKeyDown(event),
+    );
+    window.addEventListener("keyup", (event) =>
+      this.handleGameKeyUp(event),
+    );
+    window.addEventListener("blur", () => this.resetGameInput());
+
     this.model = model;
     this.view = view;
     this.loadingToken = 0;
@@ -149,11 +191,8 @@ export class LobbyController {
 - Déclenche le lancement de la partie et affiche l'écran de chargement.
    */
   handleStartGame() {
-    LoadingScreen.show(
-      "CHARGEMENT...",
-      "CONNEXION À LA ROOM EN COURS...",
-      () => this.view.switchScreen("menu")
-    );
+    LoadingScreen.show("CHARGEMENT...", "DÉMARRAGE DE LA PARTIE...");
+    this.send({ type: "startMatch" });
   }
 
   /**
@@ -215,10 +254,95 @@ export class LobbyController {
       return;
     }
 
+    if (message.type === "gameStarted") {
+      this.handleGameStarted(message);
+      return;
+    }
+
+    if (message.type === "snapshot") {
+      this.handleGameSnapshot(message);
+      return;
+    }
+
     if (message.type === "error") {
       LoadingScreen.hide();
       this.view.showAlert(message.error ?? "Erreur serveur.");
     }
+  }
+
+  /**
+   * Gère la réception d'un snapshot du jeu côté serveur et met à jour le modèle et la vue en conséquence.
+   * @param {*} event 
+   * @returns 
+   */
+  handleGameKeyDown(event) {
+    if (!this.serverGameActive) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+
+      if (!event.repeat) {
+        this.send({ type: "placeBomb" });
+      }
+      return;
+    }
+
+    const direction = GAME_KEYS[event.key];
+    if (!direction) return;
+
+    event.preventDefault();
+
+    if (this.playerInput[direction]) return;
+
+    this.playerInput[direction] = true;
+    this.sendPlayerInput();
+  }
+
+  /**
+   * Gère le relâchement d'une touche de direction pour le jeu côté serveur.
+   * @param {*} event 
+   * @returns 
+   */
+  handleGameKeyUp(event) {
+    const direction = GAME_KEYS[event.key];
+    if (!direction || !this.playerInput[direction]) return;
+
+    event.preventDefault();
+    this.playerInput[direction] = false;
+
+    if (this.serverGameActive) {
+      this.sendPlayerInput();
+    }
+  }
+
+  /**
+   * Réinitialise les entrées du joueur pour le jeu côté serveur.
+   * @returns 
+   */
+  resetGameInput() {
+    const wasMoving = Object.values(this.playerInput).some(Boolean);
+    if (!wasMoving) return;
+
+    this.playerInput = {
+      up: false,
+      down: false,
+      left: false,
+      right: false,
+    };
+
+    if (this.serverGameActive) {
+      this.sendPlayerInput();
+    }
+  }
+
+  /**
+   * Envoie les entrées du joueur au serveur pour le jeu côté serveur.
+   */
+  sendPlayerInput() {
+    this.send({
+      type: "playerInput",
+      input: { ...this.playerInput },
+    });
   }
 
   /**
@@ -254,6 +378,92 @@ export class LobbyController {
       this.model.canStartGame(),
     );
   }
+
+  /**
+   * Gère le démarrage du jeu côté serveur.
+   * @param {*} message 
+   */
+  handleGameStarted(message) {
+    try {
+      if (
+        !message.map ||
+        !Array.isArray(message.players) ||
+        !Number.isFinite(message.map.tileSize) ||
+        message.map.tileSize <= 0
+      ) {
+        throw new TypeError("Invalid gameStarted message");
+      }
+
+      this.serverGameMap = GameMap.fromSnapshot(
+        message.map,
+        message.map.tileSize,
+      );
+      this.serverSnapshot = message;
+
+      this.canvas.width = this.serverGameMap.width * this.serverGameMap.tileSize;
+      this.canvas.height = this.serverGameMap.height * this.serverGameMap.tileSize;
+
+      this.serverGameActive = true;
+      this.view.switchGameScreen();
+      LoadingScreen.hide();
+      this.renderServerGame();
+    } catch (error) {
+      console.error("Could not start server game:", error);
+      LoadingScreen.hide();
+      this.view.showAlert("Impossible de démarrer la partie.");
+    }
+  }
+
+  /**
+   * Gère la réception d'un snapshot du jeu côté serveur et met à jour le modèle et la vue en conséquence.
+   * @param {*} message 
+   * @returns 
+   */
+  handleGameSnapshot(message) {
+    if (!this.serverGameActive) return;
+
+    try {
+      if (
+        !message.map ||
+        !Array.isArray(message.players) ||
+        !Number.isFinite(message.map.tileSize) ||
+        message.map.tileSize <= 0
+      ) {
+        throw new TypeError("Invalid game snapshot");
+      }
+
+      this.serverGameMap = GameMap.fromSnapshot(
+        message.map,
+        message.map.tileSize,
+      );
+      this.serverSnapshot = message;
+    } catch (error) {
+      console.error("Could not apply server snapshot:", error);
+    }
+  }
+
+  /**
+   * Rendu du jeu côté serveur en utilisant les données du modèle et de la vue.
+   * Utilise requestAnimationFrame pour une animation fluide.
+   * @returns 
+   */
+  renderServerGame() {
+    if (!this.serverGameActive || !this.serverGameMap || !this.serverSnapshot) {
+      return;
+    }
+
+    this.gameView.drawServerGame({
+      gameMap: this.serverGameMap,
+      mapAssets: this.mapAssets,
+      sprites: this.sprites,
+      players: this.serverSnapshot.players,
+      bombs: this.serverSnapshot.bombs ?? [],
+      bombSprites: this.bombSprites,
+    });
+
+    requestAnimationFrame(() => this.renderServerGame());
+  }
+
 }
 
 // Instanciation des composants MVC et démarrage du contrôleur
