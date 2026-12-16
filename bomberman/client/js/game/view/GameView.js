@@ -191,7 +191,7 @@ export class GameView{
             }
 
             // Spawn marker, if this coordinate is a spawn tile.
-            const spawnColor = gameMap.spawnTile.find(
+            const spawnColor = gameMap.spawnTiles.find(
                 (spawn) => spawn.x === col && spawn.y === row,
                 )?.color;
             const spawnImage = spawnColor && mapAssets.spawn[spawnColor];
@@ -244,6 +244,71 @@ export class GameView{
         this.drawPersonnage(perso, sprites);
         this.drawHUD(perso);
         if (!perso.getVivant()) this.drawMort();
+    }
+
+    drawServerBombs(bombs, bombSprites, gameMap) {
+      const { ctx } = this;
+      const tileSize = gameMap.tileSize;
+
+      for (const bomb of bombs) {
+        if (bomb.etat === "explosion") {
+          for (const tile of bomb.cases) {
+            const x = tile.col * tileSize;
+            const y = tile.row * tileSize;
+
+            ctx.fillStyle = "orange";
+            ctx.fillRect(x + 4, y + 4, tileSize - 8, tileSize - 8);
+
+            ctx.fillStyle = "yellow";
+            ctx.fillRect(x + 14, y + 14, tileSize - 28, tileSize - 28);
+          }
+          continue;
+        }
+
+        const image =
+          bomb.etat === "allumee"
+            ? bombSprites.allumee
+            : bombSprites.normale;
+
+        if (image?.complete && image.naturalWidth > 0) {
+          ctx.drawImage(
+            image,
+            bomb.col * tileSize,
+            bomb.row * tileSize,
+            tileSize,
+            tileSize,
+          );
+        }
+      }
+    }
+
+    // ----------- SERVER GAME -----------
+    drawServerGame({
+      gameMap,
+      mapAssets,
+      sprites,
+      players,
+      bombs = [],
+      bombSprites,
+    }) {
+      this.clear();
+      this.drawMap(gameMap, mapAssets);
+      this.drawServerBombs(bombs, bombSprites, gameMap);
+
+      for (const player of players) {
+        if (!player.alive) continue;
+
+        const image = sprites[player.color]?.[player.direction ?? "bas"]?.[0];
+        if (image?.complete && image.naturalWidth > 0) {
+          this.ctx.drawImage(
+            image,
+            player.x,
+            player.y,
+            gameMap.tileSize,
+            gameMap.tileSize,
+          );
+        }
+      }
     }
 }
 
@@ -542,6 +607,20 @@ export class LobbyView {
     this.btnToggleReady?.addEventListener("click", handlers.onToggleReady);
     this.btnStartGame?.addEventListener("click", handlers.onStartGame);
     this.btnBackMenuImg?.addEventListener("click", handlers.onBackMenu);
+  }
+
+  switchGameScreen() {
+    const gameScreen = document.getElementById("game-screen");
+    if (!gameScreen) throw new Error("Game screen is missing");
+
+    document.querySelectorAll(".screen").forEach((screen) => {
+      screen.classList.remove("active");
+      screen.classList.add("hidden");
+    });
+
+    gameScreen.classList.remove("hidden");
+    gameScreen.classList.add("active");
+    document.getElementById("back-menu-container")?.classList.add("hidden");
   }
 }
 
