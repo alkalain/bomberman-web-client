@@ -29,6 +29,7 @@ export class Game {
     this.elapsedMs = 0;
     this.started = false;
     this.result = null;
+    this.bombs = [];
   }
 
   getSpawnColors() {
@@ -72,6 +73,8 @@ export class Game {
         direction: "bas",
         alive: true,
         connected: player.connectionStatus === "connected",
+        bombsRemaining: MAX_BOMBS_PER_PLAYER,
+        lastBombAt: -Infinity,
       });
 
       inputs.set(player.id, emptyInput());
@@ -371,6 +374,15 @@ export class Game {
           connected,
         }),
       ),
+      bombs: this.bombs.map(({ col, row, etat, cases }) => ({
+        col,
+        row,
+        etat,
+        cases: cases.map(({ col: caseCol, row: caseRow }) => ({
+          col: caseCol,
+          row: caseRow,
+        })),
+      })),
     };
   }
 }
