@@ -9,6 +9,7 @@ import {
   gameSocket,
   roomSession,
   saveRoomSession,
+  clearRoomSession,
 } from "../model/roomSession.js";
 
 const SERVER_COLORS = {
@@ -44,6 +45,7 @@ export class LobbyController {
     this.sprites = sprites;
     this.bombSprites = bombSprites;
     this.mapAssets = mapAssets;
+
     this.serverGameMap = null;
     this.serverSnapshot = null;
     this.serverGameActive = false;
@@ -65,12 +67,12 @@ export class LobbyController {
 
     this.model = model;
     this.view = view;
+
     this.loadingToken = 0;
     this.localPlayerName = "";
+
     this.socket = gameSocket;
-    this.socket.addEventListener("message", (event) =>
-      this.handleSocketMessage(event),
-    );
+    this.bindSocket(this.socket);
   }
 
   /**
@@ -84,6 +86,39 @@ export class LobbyController {
       onToggleReady: () => this.handleToggleReady(),
       onStartGame: () => this.handleStartGame(),
       onBackMenu: () => this.handleBackMenu()
+    });
+  }
+
+  bindSocket(socket) {
+    this.socket = socket;
+
+    socket.addEventListener("open", () => {
+      if (
+        roomSession.roomId &&
+        roomSession.playerId &&
+        roomSession.reconnectToken
+      ) {
+        socket.send(JSON.stringify({
+          type: "resumeRoom",
+          roomId: roomSession.roomId,
+          playerId: roomSession.playerId,
+          reconnectToken: roomSession.reconnectToken,
+        }));
+      }
+    });
+
+    socket.addEventListener("message", (event) =>
+      this.handleSocketMessage(event),
+    );
+
+    socket.addEventListener("close", () => {
+      if (!roomSession.roomId) return;
+
+      // connectSocket() creates a new WebSocket after the old one is CLOSED.
+      const replacement = connectSocket();
+      if (replacement !== this.socket) {
+        this.bindSocket(replacement);
+      }
     });
   }
 
@@ -242,6 +277,20 @@ export class LobbyController {
       return;
     }
 
+    if (message.type === "roomResumed") {
+      saveRoomSession(message);
+      LoadingScreen.hide();
+      return;
+    }
+
+    if (message.type === "roomClosed") {
+      clearRoomSession();
+      this.serverGameActive = false;
+      LoadingScreen.hide();
+      this.view.switchScreen("menu");
+      this.view.showAlert(message.reason ?? "La salle a été fermée.");
+      return;
+    }
     if (message.type === "roomCreated" || message.type === "roomJoined") {
       saveRoomSession(message);
       this.applyServerLobby(message.lobby, message.playerId);
