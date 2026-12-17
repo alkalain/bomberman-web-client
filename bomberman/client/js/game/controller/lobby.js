@@ -47,6 +47,7 @@ export class LobbyController {
     this.serverGameMap = null;
     this.serverSnapshot = null;
     this.serverGameActive = false;
+    this.matchResult = null;
     this.playerInput = {
       up: false,
       down: false,
@@ -264,6 +265,16 @@ export class LobbyController {
       return;
     }
 
+    if (message.type === "matchFinished") {
+      if (!message.result || !Object.hasOwn(message.result, "winnerId")) {
+        console.error("Invalid matchFinished message:", message);
+        return;
+      }
+
+      this.matchResult = message.result;
+      return;
+    }
+
     if (message.type === "error") {
       LoadingScreen.hide();
       this.view.showAlert(message.error ?? "Erreur serveur.");
@@ -403,6 +414,7 @@ export class LobbyController {
       this.canvas.width = this.serverGameMap.width * this.serverGameMap.tileSize;
       this.canvas.height = this.serverGameMap.height * this.serverGameMap.tileSize;
 
+      this.matchResult = null;
       this.serverGameActive = true;
       this.view.switchGameScreen();
       LoadingScreen.hide();
@@ -459,6 +471,8 @@ export class LobbyController {
       players: this.serverSnapshot.players,
       bombs: this.serverSnapshot.bombs ?? [],
       bombSprites: this.bombSprites,
+      localPlayerId: roomSession.playerId,
+      matchResult: this.matchResult,
     });
 
     requestAnimationFrame(() => this.renderServerGame());
