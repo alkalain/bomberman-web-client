@@ -1,12 +1,16 @@
-import { GameView } from "./view/GameView.js";
-import { Personnage } from "./model/entities/Personnage.js";
-import { connectSocket } from "../socket.js";
+import { GameView } from "../view/GameView.js";
+import { Personnage } from "../model/entities/Personnage.js";
+import { connectSocket } from "../../socket.js";
 import {
   SPAWN_COULEUR,
   GameMap
-} from "./model/map.js";
-import { Bomb } from "./model/entities/Bomb.js";
-import { chargerAssets } from "./view/assets.js";
+} from "../model/map.js";
+
+import { Bomb } from "../model/entities/Bomb.js";
+import { chargerAssets } from "../view/assets.js";
+
+
+
 
 const canvas = document.getElementById("game");
 
@@ -206,3 +210,4 @@ function loop() {
   requestAnimationFrame(loop);
 }
 loop();
+

@@ -70,21 +70,25 @@ export function attachSocketServer(server) {
       }
 
       if (message.type === "joinRoom") {
-        if (socketSessions.has(socket)) {
-          sendError(socket, "ALREADY_IN_ROOM");
-          return;
-        }
-
-        const result = gameManager.joinRoom(message.roomId, socket);
-        if (!result.ok) {
-          sendError(socket, result.error);
-          return;
-        }
-
-        trackSocket(socket, result.roomId, result.playerId);
-        send(socket, { type: "roomJoined", ...result });
+      if (socketSessions.has(socket)) {
+        sendError(socket, "ALREADY_IN_ROOM");
         return;
       }
+
+      const result = gameManager.joinRoom(
+        message.roomCode ?? message.roomId,
+        socket,
+      );
+
+      if (!result.ok) {
+        sendError(socket, result.error);
+        return;
+      }
+
+      trackSocket(socket, result.roomId, result.playerId);
+      send(socket, { type: "roomJoined", ...result });
+      return;
+    }
 
       if (message.type === "resumeRoom") {
         if (socketSessions.has(socket)) {

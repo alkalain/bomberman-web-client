@@ -1,6 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { Room } from "./model/Room.js";
 import { Player } from "./model/Player.js";
+
+const ROOM_CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const ROOM_CODE_LENGTH = 4;
+const ROOM_CODE_MAX_ATTEMPTS = 100;
 
 export class GameManager {
   constructor({ broadcast = () => {} } = {}) {
@@ -9,12 +13,35 @@ export class GameManager {
     }
 
     this.rooms = new Map();
+    this.roomCodes = new Map();
     this.broadcast = broadcast;
+  }
+
+  generateRoomCode() {
+    for (let attempt = 0; attempt < ROOM_CODE_MAX_ATTEMPTS; attempt++) {
+      let code = "";
+
+      for (let index = 0; index < ROOM_CODE_LENGTH; index++) {
+        const characterIndex = randomInt(ROOM_CODE_CHARACTERS.length);
+        code += ROOM_CODE_CHARACTERS[characterIndex];
+      }
+
+      if (!this.roomCodes.has(code)) {
+        return code;
+      }
+    }
+
+    return null;
   }
 
   createRoom(socket) {
     if (!socket) {
       return { ok: false, error: "INVALID_SOCKET" };
+    }
+
+    const roomCode = this.generateRoomCode();
+    if (!roomCode) {
+      return { ok: false, error: "ROOM_CODE_GENERATION_FAILED" };
     }
 
     const roomId = randomUUID();
@@ -23,14 +50,15 @@ export class GameManager {
       this.broadcast,
       (closedRoomId, closedRoom) =>
         this.removeRoom(closedRoomId, closedRoom),
+      roomCode,
     );
 
-    // Store it before joining so lobby broadcasts can find this room.
     this.rooms.set(roomId, room);
+    this.roomCodes.set(roomCode, roomId);
 
     const player = new Player(randomUUID(), socket, roomId);
-    const joined = room.join(player);
     player.reconnectToken = randomUUID();
+    const joined = room.join(player);
 
     if (!joined.ok) {
       room.close();
@@ -40,34 +68,48 @@ export class GameManager {
     return {
       ok: true,
       roomId,
+      roomCode,
       playerId: player.id,
       reconnectToken: player.reconnectToken,
       lobby: room.getLobbySnapshot(),
     };
   }
 
-  joinRoom(roomId, socket) {
-    if (typeof roomId !== "string" || roomId.trim() === "") {
+  joinRoom(roomCodeOrId, socket) {
+    if (typeof roomCodeOrId !== "string" || roomCodeOrId.trim() === "") {
       return { ok: false, error: "INVALID_ROOM_ID" };
     }
     if (!socket) {
       return { ok: false, error: "INVALID_SOCKET" };
     }
 
+    const value = roomCodeOrId.trim();
+
+    // Keep UUID joining compatible, but also resolve the short code.
+    const roomId =
+      this.rooms.has(value)
+        ? value
+        : this.roomCodes.get(value.toUpperCase());
+
+    if (!roomId) {
+      return { ok: false, error: "ROOM_NOT_FOUND" };
+    }
+
     const room = this.rooms.get(roomId);
-    if (!room) {
+    if (!room || room.roomState === "closed") {
       return { ok: false, error: "ROOM_NOT_FOUND" };
     }
 
     const player = new Player(randomUUID(), socket, roomId);
-    const joined = room.join(player);
     player.reconnectToken = randomUUID();
+    const joined = room.join(player);
 
     if (!joined.ok) return joined;
 
     return {
       ok: true,
       roomId,
+      roomCode: room.roomCode,
       playerId: player.id,
       reconnectToken: player.reconnectToken,
       lobby: room.getLobbySnapshot(),
@@ -114,6 +156,14 @@ export class GameManager {
     if (this.rooms.get(roomId) !== roomInstance) return false;
 
     this.rooms.delete(roomId);
+
+    if (
+      roomInstance.roomCode &&
+      this.roomCodes.get(roomInstance.roomCode) === roomId
+    ) {
+      this.roomCodes.delete(roomInstance.roomCode);
+    }
+
     return true;
   }
 
