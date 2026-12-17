@@ -8,9 +8,10 @@ import {
 
 import { Bomb } from "../model/entities/Bomb.js";
 import { chargerAssets } from "../view/assets.js";
-
-
-
+import {
+  ScoreboardModel,
+  SCENARIOS_FICTIFS
+} from "./model/ScoreboardModel.js";
 
 const canvas = document.getElementById("game");
 
@@ -19,17 +20,62 @@ const canvas = document.getElementById("game");
 const LARGEUR = canvas.width;
 const HAUTEUR = canvas.height;
 canvas.height = (LARGEUR / 100) * 86;
+
 // ---------- Charge la Map ----------
 let gameMap = null;
 let tileSize = null;
+// ---------- Scoreboard (Model) ----------
+const scoreboardModel = new ScoreboardModel();
 
 // ---------- Chargement des images ----------
 const {
-  sprites, apercus, couleurs,bombSprites, map:mapAssets,
+  sprites, apercus, couleurs, bombSprites, map: mapAssets, scoreboard: scoreboardAssets,
 } = chargerAssets();
 
 // ---------- rendering game ----------
 const gameView = new GameView(canvas);
+
+// ---------- Scoreboard (Controller) ----------
+function afficherScoreboard(
+  joueurs = scoreboardModel.getScenarioActuel().joueurs,
+  sousTitre = null
+) {
+  gameView.afficherScoreboard({
+    classement: scoreboardModel.trierClassement(joueurs),
+    sousTitre: sousTitre || scoreboardModel.getScenarioActuel().titre,
+    scoreboardAssets,
+    scoreboardModel,
+  });
+}
+
+function masquerScoreboard() {
+  gameView.masquerScoreboard();
+}
+
+const btnOpen = document.getElementById("btn-open-scoreboard");
+const btnClose = document.getElementById("btn-close-scoreboard");
+const btnScenario = document.getElementById("btn-switch-scenario");
+
+if (btnOpen) {
+  btnOpen.addEventListener("click", () => {
+    afficherScoreboard(scoreboardModel.getScenarioActuel().joueurs);
+  });
+}
+
+if (btnClose) {
+  btnClose.addEventListener("click", masquerScoreboard);
+}
+
+if (btnScenario) {
+  btnScenario.addEventListener("click", () => {
+    const scenario = scoreboardModel.changerScenario();
+    btnScenario.textContent = `🔄 Changer de scénario fictif (${scoreboardModel.indexScenarioActuel + 1}/${SCENARIOS_FICTIFS.length})`;
+    afficherScoreboard(scenario.joueurs);
+  });
+}
+
+// Affiche le scoreboard fictif au chargement pour visualiser directement le résultat
+afficherScoreboard(SCENARIOS_FICTIFS[0].joueurs);
 
 // ---------- Bombes ----------
 const COOLDOWN_BOMBE = 2000; // 2 s entre deux dépôts
@@ -79,7 +125,7 @@ function demarrerJeu() {
   // coin de spawn correspondant à la couleur choisie
   const spawn = gameMap.getSpawnPosition(perso.couleur ?? 0);
 
-  perso.setSpawn(spawn.x,spawn.y);
+  perso.setSpawn(spawn.x, spawn.y);
 
   perso.setDirection("bas");
   perso.setFrame(0);
@@ -157,7 +203,6 @@ function updateBombes() {
   }
   bombes = bombes.filter((b) => !b.estTerminee(now));
 }
-
 
 // Y a-t-il une bombe solide à ce pixel ?
 function isBombAtPixel(x, y) {
