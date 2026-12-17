@@ -230,31 +230,34 @@ export class Room {
         return true;
     }
 
-    disconnect(playerId){
-        /*
-        mark the player disconnected,
-        stop accepting their input,
-        and start a 60-second timer.
-        If they resume in time,
-        replace the socket and cancel the timer.
-        Otherwise ask Game to eliminate them
-        and check for a winner.
-        */
+    /**
+     * Disconnect a player from the room, allowing them to reconnect within a timeout.
+     * @param {*} playerId 
+     * @returns 
+     */
+    disconnect(playerId) {
         const player = this.players.get(playerId);
-        if (!player) return { ok: false, error: "INVALID_MESSAGE" };
+        if (!player) {
+            return { ok: false, error: "INVALID_PLAYER" };
+        }
 
+        // A second close/disconnect event must not create another token.
         if (this.reconnectTimers.has(playerId)) {
-            return { ok: true, reconnectToken: player.reconnectToken };
+            return {
+                ok: true,
+                reconnectToken: player.reconnectToken,
+            };
         }
 
         player.connectionStatus = "disconnected";
-        player.reconnectToken = randomUUID();
+        const reconnectToken = randomUUID();
+        player.reconnectToken = reconnectToken;
         this.currentGame?.setConnected(playerId, false);
 
-        const reconnectToken = player.reconnectToken;
-        const timer = setTimeout(() => {
+        let timer;
+        timer = setTimeout(() => {
             if (this.reconnectTimers.get(playerId) !== timer) return;
-                this.reconnectTimers.delete(playerId);
+            this.reconnectTimers.delete(playerId);
 
             if (
                 player.connectionStatus !== "disconnected" ||
@@ -266,7 +269,7 @@ export class Room {
             if (this.roomState === "playing") {
                 this.currentGame.eliminatePlayer(playerId);
                 const result = this.currentGame.getWinner();
-            if (result) this.finishCleanUp(result);
+                if (result) this.finishCleanUp(result);
                 return;
             }
 
@@ -276,14 +279,21 @@ export class Room {
         }, RECONNECT_TIMEOUT_MS);
 
         this.reconnectTimers.set(playerId, timer);
-        player.reconnectToken = randomUUID();
+
         return {
             ok: true,
             player,
-            reconnectToken: player.reconnectToken,
+            reconnectToken,
         };
     }
 
+    /**
+     * Resume a disconnected player if they provide the correct reconnect token.
+     * @param {*} playerId 
+     * @param {*} socket 
+     * @param {*} reconnectToken 
+     * @returns 
+     */
     resume(playerId, socket, reconnectToken) {
         const player = this.players.get(playerId);
         const timer = this.reconnectTimers.get(playerId);
@@ -300,20 +310,26 @@ export class Room {
         clearTimeout(timer);
         this.reconnectTimers.delete(playerId);
 
+        const newReconnectToken = randomUUID();
+
         player.socket = socket;
         player.connectionStatus = "connected";
-        player.reconnectToken = null;
+        player.reconnectToken = newReconnectToken;
 
         if (this.roomState === "playing") {
             this.currentGame.setConnected(playerId, true);
         } else if (this.roomState === "lobby") {
             this.broadcast(this.id, {
-            type: "lobbyUpdate",
-            players: this.getLobbySnapshot(),
+                type: "lobbyUpdate",
+                players: this.getLobbySnapshot(),
             });
         }
 
-        return { ok: true, player };
+        return {
+            ok: true,
+            player,
+            reconnectToken: newReconnectToken,
+        };
     }
 
     finishCleanUp(result){
