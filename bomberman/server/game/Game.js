@@ -11,6 +11,8 @@ const BOMB_COOLDOWN_MS = 2000;
 const MAX_BOMBS_PER_PLAYER = 10;
 const PLAYER_CENTER_OFFSET = HITBOX_OFFSET + HITBOX_SIZE / 2;
 
+const ANIMATION_FRAME_MS = (1000 / 60) * 10;
+
 function emptyInput() {
   return {
     up: false,
@@ -71,6 +73,8 @@ export class Game {
         x: spawn.x * this.map.tileSize,
         y: spawn.y * this.map.tileSize,
         direction: "bas",
+        frame: 0,
+        animationElapsedMs: 0,
         alive: true,
         connected: player.connectionStatus === "connected",
         bombsRemaining: MAX_BOMBS_PER_PLAYER,
@@ -151,7 +155,6 @@ export class Game {
       let nextX = player.x;
       let nextY = player.y;
 
-      // Preserve the old controller's one-direction-at-a-time behavior.
       if (input.right) {
         direction = "droite";
         nextX += distance;
@@ -166,13 +169,38 @@ export class Game {
         nextY += distance;
       }
 
-      if (!direction) continue;
+      if (!direction) {
+        player.frame = 0;
+        player.animationElapsedMs = 0;
+        continue;
+      }
 
-      player.direction = direction;
+      if (player.direction !== direction) {
+        player.direction = direction;
+        player.frame = 0;
+        player.animationElapsedMs = 0;
+      }
+
+      const oldX = player.x;
+      const oldY = player.y;
 
       if (this.canOccupy(nextX, nextY)) {
         player.x = nextX;
         player.y = nextY;
+      }
+
+      const moved = player.x !== oldX || player.y !== oldY;
+
+      if (moved) {
+        player.animationElapsedMs += deltaMs;
+
+        while (player.animationElapsedMs >= ANIMATION_FRAME_MS) {
+          player.animationElapsedMs -= ANIMATION_FRAME_MS;
+          player.frame = (player.frame + 1) % 2;
+        }
+      } else {
+        player.frame = 0;
+        player.animationElapsedMs = 0;
       }
     }
   }
@@ -364,14 +392,16 @@ export class Game {
       elapsedMs: this.elapsedMs,
       map: this.map.getSnapshot(),
       players: [...this.players.values()].map(
-        ({ id, color, x, y, direction, alive, connected }) => ({
+        ({ id, color, x, y, direction, frame, alive, connected, bombsRemaining }) => ({
           id,
           color,
           x,
           y,
           direction,
+          frame,
           alive,
           connected,
+          bombsRemaining,
         }),
       ),
       bombs: this.bombs.map(({ col, row, etat, cases }) => ({
