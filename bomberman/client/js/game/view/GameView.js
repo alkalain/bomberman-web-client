@@ -246,6 +246,7 @@ export class GameView{
         if (!perso.getVivant()) this.drawMort();
     }
 
+    // ---------- SERVER DRAW ----------
     drawServerBombs(bombs, bombSprites, gameMap) {
       const { ctx } = this;
       const tileSize = gameMap.tileSize;
@@ -282,7 +283,26 @@ export class GameView{
       }
     }
 
+    // ---------- SERVER sended HUD ----------
+    drawServerHUD(player) {
+      if (!player) return;
+
+      this.ctx.fillStyle = "white";
+      this.ctx.font = "18px sans-serif";
+      this.ctx.textAlign = "left";
+      this.ctx.fillText(
+        `Bombes restantes : ${player.bombsRemaining ?? 0}`,
+        10,
+        this.canvas.height - 10,
+      );
+    }
+
     // ----------- SERVER GAME -----------
+
+    /**
+     * Dessine l'état du jeu reçu du serveur sur le canvas.
+     * @param {*} param0 
+     */
     drawServerGame({
       gameMap,
       mapAssets,
@@ -290,6 +310,8 @@ export class GameView{
       players,
       bombs = [],
       bombSprites,
+      localPlayerId,
+      matchResult,
     }) {
       this.clear();
       this.drawMap(gameMap, mapAssets);
@@ -298,7 +320,10 @@ export class GameView{
       for (const player of players) {
         if (!player.alive) continue;
 
-        const image = sprites[player.color]?.[player.direction ?? "bas"]?.[0];
+        const frames = sprites[player.color]?.[player.direction ?? "bas"];
+        const frame = Number.isInteger(player.frame) ? player.frame : 0;
+        const image = frames?.[frame] ?? frames?.[0];
+
         if (image?.complete && image.naturalWidth > 0) {
           this.ctx.drawImage(
             image,
@@ -309,6 +334,47 @@ export class GameView{
           );
         }
       }
+
+  const localPlayer = players.find((player) => player.id === localPlayerId);
+  this.drawServerHUD(localPlayer);
+  this.drawServerStatus(localPlayer, localPlayerId, matchResult);
+}
+
+    /**
+     * Dessine le statut du serveur (victoire, défaite, élimination) sur le canvas.
+     * @param {*} localPlayer 
+     * @param {*} localPlayerId 
+     * @param {*} matchResult 
+     * @returns 
+     */
+    drawServerStatus(localPlayer, localPlayerId, matchResult) {
+      let text = "";
+
+      if (matchResult) {
+        if (matchResult.winnerId === localPlayerId) {
+          text = "Vous avez gagne !";
+        } else if (matchResult.winnerId) {
+          text = `Partie terminee - victoire de ${matchResult.winnerColor}`;
+        } else {
+          text = "Partie terminee - aucun vainqueur";
+        }
+      } else if (localPlayer && !localPlayer.alive) {
+        text = "Vous etes elimine - vous regardez la partie";
+      }
+
+      if (!text) return;
+
+      const { ctx, canvas } = this;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+      ctx.fillRect(0, 0, canvas.width, 44);
+
+      ctx.fillStyle = "white";
+      ctx.font = "18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(text, canvas.width / 2, 29);
+      ctx.restore();
     }
 }
 
