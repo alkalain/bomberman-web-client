@@ -250,8 +250,12 @@ export class Room {
         }
 
         player.connectionStatus = "disconnected";
-        const reconnectToken = randomUUID();
-        player.reconnectToken = reconnectToken;
+
+        const reconnectToken = player.reconnectToken;
+        if (typeof reconnectToken !== "string" || reconnectToken.length === 0) {
+            return { ok: false, error: "INVALID_RECONNECT_TOKEN" };
+        }
+
         this.currentGame?.setConnected(playerId, false);
 
         let timer;

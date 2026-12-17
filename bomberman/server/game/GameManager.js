@@ -57,8 +57,8 @@ export class GameManager {
     this.roomCodes.set(roomCode, roomId);
 
     const player = new Player(randomUUID(), socket, roomId);
-    const joined = room.join(player);
     player.reconnectToken = randomUUID();
+    const joined = room.join(player);
 
     if (!joined.ok) {
       room.close();
@@ -101,8 +101,8 @@ export class GameManager {
     }
 
     const player = new Player(randomUUID(), socket, roomId);
-    const joined = room.join(player);
     player.reconnectToken = randomUUID();
+    const joined = room.join(player);
 
     if (!joined.ok) return joined;
 
