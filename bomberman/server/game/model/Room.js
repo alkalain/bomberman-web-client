@@ -387,7 +387,12 @@ export class Room {
         this.clearTimers();
         this.closeNotified = true;
 
-        // GameManager should remove this room from its room map here.
+        this.broadcast(this.id, {
+            type: "roomClosed",
+            roomId: this.id,
+            reason: "ROOM_CLOSED",
+        });
+
         this.onClose(this.id, this);
         return true;
     }
