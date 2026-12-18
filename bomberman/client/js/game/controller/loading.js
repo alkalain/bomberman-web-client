@@ -126,11 +126,19 @@ export class LoadingScreenController {
         const msg = JSON.parse(event.data);
 
         // Si le salon est rejoint ou créé avec succès, on masque l'écran de chargement
-        if (msg.type === "room_joined" || msg.type === "joined_room" || msg.type === "room_created") {
+        if (
+          msg.type === "roomCreated" ||
+          msg.type === "roomJoined" ||
+          msg.type === "roomResumed"
+        ) {
           this.hide();
         } else if (msg.type === "error") {
           // En cas d'erreur applicative renvoyée par le serveur, affiche le message puis cache après 2,2 s
-          this.show("Connexion impossible", msg.message || "La marre est inaccessible.", null);
+          this.show(
+            "Connexion impossible",
+            msg.message || "La marre est inaccessible.",
+            null
+          );
           this.model.scheduleAutoHide(() => this.hide(), 2200);
         }
       } catch (_) {
