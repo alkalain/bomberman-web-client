@@ -29,6 +29,7 @@ export class Game {
     this.inputs = new Map();
     this.tick = 0;
     this.elapsedMs = 0;
+    this.deathCounter = 0;
     this.started = false;
     this.result = null;
     this.bombs = [];
@@ -69,6 +70,7 @@ export class Game {
 
       players.set(player.id, {
         id: player.id,
+        username: player.username ?? null,
         color: player.color,
         x: spawn.x * this.map.tileSize,
         y: spawn.y * this.map.tileSize,
@@ -76,6 +78,9 @@ export class Game {
         frame: 0,
         animationElapsedMs: 0,
         alive: true,
+        deathOrder: null,
+        survivalMs: null,
+        kills: 0,
         connected: player.connectionStatus === "connected",
         bombsRemaining: MAX_BOMBS_PER_PLAYER,
         lastBombAt: -Infinity,
@@ -291,7 +296,7 @@ export class Game {
       }
 
       if (bomb.update(now)) {
-        this.applyExplosionDamage(bomb.cases);
+        this.applyExplosionDamage(bomb.cases, bomb.owner);
       }
     }
 
@@ -317,7 +322,24 @@ export class Game {
     );
   }
 
-  applyExplosionDamage(cases) {
+  markPlayerEliminated(player, killerId = null) {
+    if (!player || !player.alive) return false;
+
+    player.alive = false;
+    this.deathCounter += 1;
+    player.deathOrder = this.deathCounter;
+    player.survivalMs = this.elapsedMs;
+    this.inputs.set(player.id, emptyInput());
+
+    if (killerId && killerId !== player.id) {
+      const killer = this.players.get(killerId);
+      if (killer) killer.kills += 1;
+    }
+
+    return true;
+  }
+
+  applyExplosionDamage(cases, ownerId = null) {
     const hitTiles = new Set(cases.map(({ col, row }) => `${col},${row}`));
 
     for (const player of this.players.values()) {
@@ -331,8 +353,7 @@ export class Game {
       );
 
       if (hitTiles.has(`${col},${row}`)) {
-        player.alive = false;
-        this.inputs.set(player.id, emptyInput());
+        this.markPlayerEliminated(player, ownerId);
       }
     }
   }
@@ -351,12 +372,7 @@ export class Game {
   }
 
   eliminatePlayer(playerId) {
-    const player = this.players.get(playerId);
-    if (!player || !player.alive) return false;
-
-    player.alive = false;
-    this.inputs.set(playerId, emptyInput());
-    return true;
+    return this.markPlayerEliminated(this.players.get(playerId));
   }
 
   getWinner() {
@@ -384,6 +400,29 @@ export class Game {
           };
 
     return this.result;
+  }
+
+  getMatchSummary() {
+    const result = this.result ?? this.getWinner();
+
+    return {
+      winnerId: result?.winnerId ?? null,
+      winnerColor: result?.winnerColor ?? null,
+      reason: result?.reason ?? "no_players_alive",
+      durationMs: this.elapsedMs,
+      totalTicks: this.tick,
+      players: [...this.players.values()].map((player) => ({
+        id: player.id,
+        username: player.username ?? `invite-${String(player.id).slice(0, 8)}`,
+        color: player.color,
+        alive: player.alive,
+        deathOrder: player.deathOrder,
+        survivalMs: player.alive
+          ? this.elapsedMs
+          : (player.survivalMs ?? this.elapsedMs),
+        kills: player.kills,
+      })),
+    };
   }
 
   getSnapshot() {

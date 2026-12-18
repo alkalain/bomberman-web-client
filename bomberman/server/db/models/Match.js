@@ -24,6 +24,10 @@ const participantSchema = new mongoose.Schema(
       type: Boolean,
       required: true, // État final vivant/mort issu de Game.js
     },
+    deathOrder: {
+      type: Number,
+      default: null, // 1 = mort en premier, 2 = en deuxième, etc.
+    },
     survivalMs: {
       type: Number,
       default: 0, // Temps survécu sur la base de Game.elapsedMs
