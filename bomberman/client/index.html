@@ -1,16 +1,308 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- titre affiché dans l'onglet du navigateur -->
     <title>BoomBastic Frogz</title>
+
+    <!-- feuille de style css -->
     <link rel="stylesheet" href="css/style.css" />
-    <script src="js/game/game.js" type="module"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" />
+
+    <script src="js/game/controller/menu.js" type="module"></script> <!-- js pour gerer l'affichage des menus (sakina) -->
+    <script src="js/game/controller/lobby.js" type="module"></script>
+    <script src="js/game/controller/loading.js" type="module"></script>
   </head>
+
   <body>
-    <h1>BoomBastic Frogz</h1>
-    <p>Use the arrow keys to move and spacebar to place bombs.</p>
-    <div id="game-container">
-      <canvas id="game" width="792" height="500" style="border:1px solid black"></canvas>
+    <!-- ÉCRAN DU MENU PRINCIPAL -->
+    <div id="menu-screen" class="screen active">
+      <img src="img/logoBF.png" alt="logo" class="logo" /> <!-- logo du jeu -->
+
+      <div class="lilypad-nav">
+        <button type="button" id="btn-multi" class="img-btn btn-img-multi">Créer une partie</button>
+        <button type="button" id="btn-join" class="img-btn btn-img-join">Rejoindre une Partie</button>
+        <button type="button" id="btn-rules" class="img-btn btn-img-rules">Règles du Marécage</button>
+      </div>
+    </div>
+
+    <!-- ÉCRAN DU JEU -->
+    <div id="game-screen" class="screen hidden">
+      <h1>BoomBastic Frogz</h1>
+      <p id="connection-status">Connecting...</p>
+      <p>Use the arrow keys to move and spacebar to place bombs.</p>
+
+      <div id="game-container">
+        <!-- HUD DES VIES AU-DESSUS DE LA MAP (grisé par défaut pour les absents) -->
+        <div class="hud">
+          <!-- Joueur 1 -->
+          <div class="hud-bloc bleu hud-absent">
+            <img src="img/bleu/apercu1.png" alt="J1" />
+            <span>—</span>
+          </div>
+
+          <!-- Joueur 2 -->
+          <div class="hud-bloc jaune hud-absent">
+            <img src="img/jaune/apercu1.png" alt="J2" />
+            <span>—</span>
+          </div>
+
+          <!-- Rectangle vide pour le timer -->
+          <div class="hud-timer"></div>
+
+          <!-- Joueur 3 -->
+          <div class="hud-bloc rouge hud-absent">
+            <img src="img/rouge/apercu1.png" alt="J3" />
+            <span>—</span>
+          </div>
+
+          <!-- Joueur 4 -->
+          <div class="hud-bloc rose hud-absent">
+            <img src="img/rose/apercu1.png" alt="J4" />
+            <span>—</span>
+          </div>
+        </div>
+
+        <canvas id="game" width="792" height="500"></canvas>
+
+        <!-- Scoreboard de fin de partie -->
+        <div id="scoreboard-overlay" class="scoreboard-overlay hidden">
+          <div class="scoreboard-modal">
+            <!-- Logo en haut -->
+            <img src="img/logo.png" alt="Logo BoomBastic Frogz" class="scoreboard-logo" />
+
+            <div class="scoreboard-header">
+              <span class="scoreboard-badge-fin">FIN DE LA PARTIE</span>
+              <h2 id="scoreboard-title">CLASSEMENT FINAL</h2>
+              <p id="scoreboard-subtitle" class="scoreboard-subtitle"></p>
+            </div>
+
+            <div class="scoreboard-table-wrapper">
+              <table class="scoreboard-table" id="scoreboard-table">
+                <thead>
+                  <tr>
+                    <th>Rang</th>
+                    <th>Joueur</th>
+                    <th>Statut</th>
+                    <th>Points de vie</th>
+                  </tr>
+                </thead>
+                <tbody id="scoreboard-body">
+                  <!-- Rempli automatiquement par GameView.js -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="scoreboard-footer">
+              <button
+                id="btn-close-scoreboard"
+                class="scoreboard-back-menu-btn"
+                type="button"
+                aria-label="Retour au menu"
+              >
+                <img
+                  src="./img/retour-menu.webp"
+                  alt="Retour au menu"
+                  class="scoreboard-back-menu-img"
+                />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" id="btn-back-menu" class="lilypad-btn secondary-btn">Quitter la partie</button>
+    </div>
+
+    <!-- ÉCRAN DES RÈGLES -->
+    <div id="rules-screen" class="screen hidden">
+      <div class="bc-rules-wrapper">
+        <div class="bc-rules-header">
+          <h2>📜 Règles du Marécage — Bombercroack</h2>
+          <p class="bc-rules-subtitle">Affrontez d'autres grenouilles en ligne et soyez le dernier amphibien sur son nénuphar !</p>
+        </div>
+
+        <!-- 3 Blocs principaux de règles -->
+        <div class="bc-rules-grid">
+          <div class="bc-rule-card">
+            <h3>🎯 Objectif & Multijoueur</h3>
+            <ul>
+              <li>Chaque joueur contrôle sa grenouille depuis sa propre machine en temps réel.</li>
+              <li>Frayez-vous un chemin en détruisant les <strong>roseaux et caisses</strong> du marais.</li>
+              <li>Piégez vos adversaires avec vos explosions : le dernier survivant remporte la manche et grimpe dans le <strong>Scoreboard</strong> !</li>
+            </ul>
+          </div>
+
+          <div class="bc-rule-card">
+            <h3>🎮 Commandes de Base</h3>
+            <ul>
+              <li><strong>Se déplacer :</strong> <span class="bc-kbd">⬆️</span> <span class="bc-kbd">⬇️</span> <span class="bc-kbd">⬅️</span> <span class="bc-kbd">➡️</span> (ou <span class="bc-kbd">Z</span><span class="bc-kbd">Q</span><span class="bc-kbd">S</span><span class="bc-kbd">D</span>).</li>
+              <li><strong>Poser une nenuf-bombe :</strong> <span class="bc-kbd">Espace</span>.</li>
+              <li><strong>Esquive :</strong> Déplacez-vous vite hors de la croix d'explosion avant la détonation !</li>
+            </ul>
+          </div>
+
+          <div class="bc-rule-card">
+            <h3>💣 Mécanique des Nenuf-Bombes</h3>
+            <ul>
+              <li>Une bombe explose après <strong>2 secondes</strong> en projetant une onde en croix (Haut, Bas, Gauche, Droite).</li>
+              <li>Les <strong>rochers moussus</strong> bloquent les flammes, tandis que les obstacles fragiles explosent.</li>
+              <li><strong>Réaction en chaîne :</strong> Une explosion déclenche instantanément les autres bombes touchées !</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Bonus / Power-ups -->
+        <h3 class="bc-powerups-title">✨ Bonus cachés sous les roseaux</h3>
+        <div class="bc-powerups-row">
+          <div class="bc-powerup-item">
+            <div class="bc-powerup-icon">🔥</div>
+            <div class="bc-powerup-info">
+              <strong>Croassement Ardent</strong>
+              <span>Augmente la portée de vos explosions d'une case dans chaque direction.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini-arène interactive de démonstration -->
+        <div class="bc-demo-box">
+          <div class="bc-demo-info">
+            <h3>🐸 Zone d'entraînement rapide</h3>
+            <p id="bc-demo-status">Testez la pose d'une nenuf-bombe sur la mini-grille pour voir la détonation en croix et libérer un bonus !</p>
+            <div class="bc-demo-controls">
+              <button type="button" id="bc-btn-up" class="bc-demo-btn">⬆️</button>
+              <button type="button" id="bc-btn-down" class="bc-demo-btn">⬇️</button>
+              <button type="button" id="bc-btn-left" class="bc-demo-btn">⬅️</button>
+              <button type="button" id="bc-btn-right" class="bc-demo-btn">➡️</button>
+              <button type="button" id="bc-btn-bomb" class="bc-demo-btn">💣 Poser Bombe</button>
+              <button type="button" id="bc-btn-reset" class="bc-demo-btn">🔄 Réinitialiser</button>
+            </div>
+          </div>
+          <div id="bc-demo-grid" class="bc-demo-arena" aria-label="Mini-arène de démonstration"></div>
+        </div>
+      </div>
+
+      <div class="bc-rules-footer">
+        <button type="button" id="btn-back-from-rules" class="img-btn btn-img-back">Retour au Menu</button>
+      </div>
+    </div>
+
+    <!-- INTERFACE 1 : CRÉER UNE PARTIE (pseudo uniquement) -->
+    <section id="create-view" class="screen hidden">
+      <div class="card menu-card">
+        <div class="logo-container">
+          <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="create-player-name" placeholder="Ton pseudo" maxlength="15" />
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-create-room" class="img-action-btn" type="button" aria-label="Créer une partie">
+            <img src="img/creer-partie.webp" alt="Créer une partie" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERFACE 2 : REJOINDRE UNE PARTIE (pseudo + code de salle) -->
+    <section id="join-view" class="screen hidden">
+      <div class="card menu-card">
+        <div class="logo-container">
+          <img src="./img/logo.webp" alt="Logo Bomberman" class="game-logo" />
+        </div>
+
+        <div class="form-group">
+          <input type="text" id="join-player-name" placeholder="Ton pseudo" maxlength="15" />
+          <input type="text" id="input-room-code" placeholder="Code (ex: K7P9)" maxlength="6" />
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-join-room" class="img-action-btn" type="button" aria-label="Rejoindre">
+            <img src="img/rejoindre-partie.webp" alt="Rejoindre" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SALON D'ATTENTE (LOBBY) -->
+    <section id="lobby-view" class="screen hidden">
+      <div class="card lobby-card">
+        <header class="lobby-header">
+          <div>
+            <span class="badge-phase">SALON D'ATTENTE</span>
+            <h2>Prêt à exploser ?</h2>
+          </div>
+
+          <div class="room-code-box">
+            <span class="label">Code de salle :</span>
+            <strong id="display-room-code">----</strong>
+            <button type="button" id="btn-copy-code" class="btn-icon" title="Copier le code">📋</button>
+          </div>
+        </header>
+
+        <div class="players-section">
+          <div class="section-title">
+            <span>Joueurs connectés</span>
+            <span id="player-count">0 / 4</span>
+          </div>
+          <ul id="players-list" class="players-list"></ul>
+        </div>
+
+        <footer class="lobby-footer">
+          <div class="right-actions">
+            <button type="button" id="btn-toggle-ready" class="img-action-btn" aria-label="Prêt(e)">
+              <img id="btn-toggle-ready-img" src="img/bouton-pret.webp" alt="Prêt(e)" />
+            </button>
+            <button type="button" id="btn-start-game" class="img-action-btn" aria-label="Lancer la partie" disabled>
+              <img id="btn-start-game-img" src="img/bouton-lancer-partie.webp" alt="Lancer la partie" />
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Bouton retour du lobby -->
+    <div id="back-menu-container" class="back-menu-container hidden">
+      <button id="lobby-back-menu" type="button" class="loading-img-btn" aria-label="Retour au menu">
+        <img id="back-menu-img" src="./img/retour-menu.webp" alt="Retour au menu" />
+      </button>
+    </div>
+
+    <!-- popup de chargement pendant la connexion WebSocket au serveur
+     elle est masquée par défaut grâce à la classe "is-hidden" -->
+    <div id="loading-overlay" class="loading-overlay is-hidden" role="dialog" aria-modal="true" aria-live="polite">
+      <!-- cadre principal du loading screen -->
+      <div class="loading-card">
+        <!-- en-tête qui contient le logo du jeu -->
+        <div class="loading-header">
+          <img src="img/logo.webp" alt="Logo BoomBastic Frogz" class="loading-logo" />
+        </div>
+
+        <!-- footer , contient les informations de chargement -->
+        <div class="loading-footer">
+          <!-- titre principal de l'état de chargement -->
+          <p id="loading-title" class="loading-title">Chargement...</p>
+
+          <!-- message détaillant l'étape actuellement en cours -->
+          <p id="loading-detail" class="loading-detail">Connexion à la marre en cours...</p>
+
+          <!-- barre de progression du chargement -->
+          <div class="loading-bar-track" aria-hidden="true">
+            <div class="loading-bar-fill"></div>
+          </div>
+
+          <!-- bouton permettant de retourner au menu -->
+          <button id="loading-back-menu" type="button" class="loading-img-btn is-hidden" aria-label="Retour au menu">
+            <img src="img/retour-menu.png" alt="Retour au menu" />
+          </button>
+        </div>
+      </div>
     </div>
   </body>
 </html>

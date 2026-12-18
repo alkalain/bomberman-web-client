@@ -1,28 +1,81 @@
-import { GameView } from "./view/GameView.js";
-import { Personnage } from "./model/entities/Personnage.js";
+import { GameView } from "../view/GameView.js";
+import { Personnage } from "../model/entities/Personnage.js";
+import { connectSocket } from "../../socket.js";
 import {
   SPAWN_COULEUR,
   GameMap
-} from "./model/map.js";
-import { Bomb } from "./model/entities/Bomb.js";
-import { chargerAssets } from "./view/assets.js";
+} from "../model/map.js";
+
+import { Bomb } from "../model/entities/Bomb.js";
+import { chargerAssets } from "../view/assets.js";
+import {
+  ScoreboardModel,
+  SCENARIOS_FICTIFS
+} from "./model/ScoreboardModel.js";
 
 const canvas = document.getElementById("game");
+
 
 // ---------- Dimentions ----------
 const LARGEUR = canvas.width;
 const HAUTEUR = canvas.height;
 canvas.height = (LARGEUR / 100) * 86;
+
 // ---------- Charge la Map ----------
-const gameMap = new GameMap();
+let gameMap = null;
+let tileSize = null;
+// ---------- Scoreboard (Model) ----------
+const scoreboardModel = new ScoreboardModel();
 
 // ---------- Chargement des images ----------
 const {
-  sprites, apercus, couleurs,bombSprites, map:mapAssets,
+  sprites, apercus, couleurs, bombSprites, map: mapAssets, scoreboard: scoreboardAssets,
 } = chargerAssets();
 
 // ---------- rendering game ----------
 const gameView = new GameView(canvas);
+
+// ---------- Scoreboard (Controller) ----------
+function afficherScoreboard(
+  joueurs = scoreboardModel.getScenarioActuel().joueurs,
+  sousTitre = null
+) {
+  gameView.afficherScoreboard({
+    classement: scoreboardModel.trierClassement(joueurs),
+    sousTitre: sousTitre || scoreboardModel.getScenarioActuel().titre,
+    scoreboardAssets,
+    scoreboardModel,
+  });
+}
+
+function masquerScoreboard() {
+  gameView.masquerScoreboard();
+}
+
+const btnOpen = document.getElementById("btn-open-scoreboard");
+const btnClose = document.getElementById("btn-close-scoreboard");
+const btnScenario = document.getElementById("btn-switch-scenario");
+
+if (btnOpen) {
+  btnOpen.addEventListener("click", () => {
+    afficherScoreboard(scoreboardModel.getScenarioActuel().joueurs);
+  });
+}
+
+if (btnClose) {
+  btnClose.addEventListener("click", masquerScoreboard);
+}
+
+if (btnScenario) {
+  btnScenario.addEventListener("click", () => {
+    const scenario = scoreboardModel.changerScenario();
+    btnScenario.textContent = `🔄 Changer de scénario fictif (${scoreboardModel.indexScenarioActuel + 1}/${SCENARIOS_FICTIFS.length})`;
+    afficherScoreboard(scenario.joueurs);
+  });
+}
+
+// Affiche le scoreboard fictif au chargement pour visualiser directement le résultat
+afficherScoreboard(SCENARIOS_FICTIFS[0].joueurs);
 
 // ---------- Bombes ----------
 const COOLDOWN_BOMBE = 2000; // 2 s entre deux dépôts
@@ -30,8 +83,27 @@ const MAX_BOMBES = 10;
 let bombes = [];
 
 // ---------- État général ----------
-let etat = "selection"; // "selection" ou "jeu"
+let etat = "loading"; // "selection" ou "jeu" ou "loading"
 let choix = 0; // index de la couleur survolée
+
+// ---------- web sockets : server connction ----------
+const socket = connectSocket();
+socket.addEventListener("open", () => {
+  socket.send(JSON.stringify({ type: "getGameState" }));
+});
+
+socket.addEventListener("message", (event) => {
+  const message = JSON.parse(event.data);
+  if (message.type !== "gameStarted" || !message.map) return;
+
+  gameMap = GameMap.fromSnapshot(
+    message.map,
+    canvas.width / message.map.width,
+  );
+  tileSize = gameMap.tileSize;
+  perso.gameMap = gameMap;
+  etat = "selection";
+});
 
 // ---------- Le personnage (créé après le choix) ----------
 const perso = new Personnage({
@@ -46,15 +118,14 @@ const perso = new Personnage({
   cooldownBombe: COOLDOWN_BOMBE,
 });
 
-const tileSize = gameMap.tileSize;
 function demarrerJeu() {
   etat = "jeu";
 
   perso.setCouleur(couleurs[choix]);
   // coin de spawn correspondant à la couleur choisie
-  const spawn = gameMap.getSpawnPosition(SPAWN_COULEUR[perso.couleur] ?? 0);
+  const spawn = gameMap.getSpawnPosition(perso.couleur ?? 0);
 
-  perso.setSpawn(spawn.x,spawn.y);
+  perso.setSpawn(spawn.x, spawn.y);
 
   perso.setDirection("bas");
   perso.setFrame(0);
@@ -133,9 +204,9 @@ function updateBombes() {
   bombes = bombes.filter((b) => !b.estTerminee(now));
 }
 
-
 // Y a-t-il une bombe solide à ce pixel ?
 function isBombAtPixel(x, y) {
+  if (!gameMap || !tileSize) return false;
   const col = Math.floor(x / tileSize);
   const row = Math.floor(y / tileSize);
   return bombes.some((b) => b.solide && b.col === col && b.row === row);
@@ -160,25 +231,28 @@ function persoChevauche(b) {
 function loop() {
   //ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  if (etat === "selection") {
+  if (etat === "selection" && gameMap) {
     gameView.drawSelection({
-      couleurs: couleurs,
-      choix: choix,
-      apercus: apercus,
+      couleurs,
+      choix,
+      apercus,
     });
-  } else {
+  } else if (etat === "jeu" && gameMap) {
     perso.update(touches);
     updateBombes();
     gameView.drawJeu({
-      perso: perso,
-      bombes: bombes,
-      gameMap: gameMap,
-      mapAssets: mapAssets,
-      sprites: sprites,
-      bombSprites: bombSprites,
+      perso,
+      bombes,
+      gameMap,
+      mapAssets,
+      sprites,
+      bombSprites,
     });
+  } else {
+    gameView.clear();
   }
 
   requestAnimationFrame(loop);
 }
 loop();
+
