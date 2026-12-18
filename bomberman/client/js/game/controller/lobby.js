@@ -5,6 +5,7 @@ import { GameView, LobbyView } from "../view/GameView.js";
 import { GameMap } from "../model/map.js";
 import { chargerAssets } from "../view/assets.js";
 
+import { connectSocket } from "../../socket.js";
 import {
   gameSocket,
   roomSession,
