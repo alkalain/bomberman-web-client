@@ -7,6 +7,7 @@ import { chargerAssets } from "../view/assets.js";
 import { ScoreboardModel } from "../model/ScoreboardModel.js";
 import { connectSocket } from "../../socket.js";
 
+import { connectSocket } from "../../socket.js";
 import {
   gameSocket,
   roomSession,
