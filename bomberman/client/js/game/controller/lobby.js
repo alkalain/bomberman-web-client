@@ -29,6 +29,31 @@ const GAME_KEYS = {
   ArrowRight: "right",
 };
 
+// Messages d'erreur du serveur pour affichage à l'utilisateur
+const SERVER_ERROR_MESSAGES = {
+  INVALID_JSON: "Message invalide envoyé au serveur.",
+  INVALID_MESSAGE: "Message invalide.",
+  ALREADY_IN_ROOM: "Vous êtes déjà dans une salle.",
+  NOT_IN_ROOM: "Vous n’appartenez à aucune salle.",
+  ROOM_NOT_FOUND: "La salle est introuvable.",
+  INVALID_ROOM_ID: "Code de salle invalide.",
+  INVALID_PLAYER_ID: "Identifiant joueur invalide.",
+  INVALID_RECONNECT_TOKEN: "Votre session de reconnexion a expiré.",
+  ROOM_FULL: "La salle est pleine.",
+  MATCH_ALREADY_STARTED: "La partie est déjà commencée.",
+  MATCH_NOT_RUNNING: "La partie n’est pas en cours.",
+  NOT_ENOUGH_PLAYERS: "Il n’y a pas assez de joueurs.",
+  NOT_HOST: "Seul l’hôte peut lancer la partie.",
+  NO_SPAWN_AVAILABLE: "Aucune position disponible.",
+  PLAYER_NOT_AVAILABLE: "Ce joueur n’est pas disponible.",
+  INVALID_INPUT: "Commande de déplacement invalide.",
+  NO_BOMBS_REMAINING: "Il ne reste plus de bombes.",
+  BOMB_COOLDOWN: "Attendez avant de placer une autre bombe.",
+  INVALID_BOMB_POSITION: "Position de bombe invalide.",
+  BOMB_ALREADY_THERE: "Une bombe occupe déjà cette position.",
+  UNKNOWN_MESSAGE_TYPE: "Action non reconnue.",
+};
+
 /**
  * CONTRÔLEUR (Controller) : fait le lien entre le Modèle (données/état)
  * et la Vue (affichage/interactions utilisateur).
@@ -88,6 +113,8 @@ export class LobbyController {
 
     this.socket = gameSocket;
     this.bindSocket(this.socket);
+    this.reconnectTimer = null;
+    this.reconnectAttempts = 0;
   }
 
   /**
@@ -174,10 +201,20 @@ export class LobbyController {
     }
   }
 
+  /**
+   * Lie le socket WebSocket aux gestionnaires d'événements du contrôleur.
+   * @param {*} socket 
+   */
   bindSocket(socket) {
     this.socket = socket;
 
     socket.addEventListener("open", () => {
+      this.reconnectAttempts = 0;
+      if (this.reconnectTimer) {
+        clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = null;
+      }
+
       if (
         roomSession.roomId &&
         roomSession.playerId &&
@@ -198,15 +235,46 @@ export class LobbyController {
       this.handleSocketMessage(event),
     );
 
-    socket.addEventListener("close", () => {
-      if (!roomSession.roomId) return;
+    socket.addEventListener("error", () => {
+      LoadingScreen.hide();
+      this.view.showAlert("Connexion WebSocket indisponible.");
+    });
 
-      // connectSocket() creates a new WebSocket after the old one is CLOSED.
+    socket.addEventListener("close", () => {
+      LoadingScreen.hide();
+      // Vérifie si les informations de session sont présentes avant d'afficher l'alerte
+      if (!roomSession.roomId ||
+          !roomSession.playerId ||
+          !roomSession.reconnectToken) {
+        this.view.showAlert("Connexion au serveur perdue.");
+        return;
+      }
+      // Si les informations de session sont présentes, tente une reconnexion
+      this.view.showAlert("Connexion perdue. Reconnexion en cours...");
+      this.scheduleSocketReconnect();
+    });
+  }
+
+  /**
+   * Planifie une reconnexion au serveur WebSocket avec un délai exponentiel.
+   * @returns 
+   */
+  scheduleSocketReconnect() {
+    if (this.reconnectTimer) return;
+
+    const delay = Math.min(1000 * (2 ** this.reconnectAttempts), 10000);
+    this.reconnectAttempts += 1;
+
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+
       const replacement = connectSocket();
       if (replacement !== this.socket) {
         this.bindSocket(replacement);
+      } else if (replacement.readyState === WebSocket.CLOSED) {
+        this.scheduleSocketReconnect();
       }
-    });
+    }, delay);
   }
 
   /**
@@ -491,7 +559,23 @@ export class LobbyController {
 
     if (message.type === "error") {
       LoadingScreen.hide();
-      this.view.showAlert(message.error ?? "Erreur serveur.");
+
+      const code =
+        typeof message.error === "string" ? message.error : "SERVER_ERROR";
+
+      if (code === "INVALID_RECONNECT_TOKEN" ||
+          code === "ROOM_NOT_FOUND") {
+        clearRoomSession();
+        this.serverGameActive = false;
+        this.view.switchScreen("menu");
+      }
+
+      const text = SERVER_ERROR_MESSAGES[code] ??
+        "Le serveur a refusé l’opération.";
+
+      this.view.showAlert(text);
+      console.warn("Server error:", code);
+      return;
     }
   }
 
